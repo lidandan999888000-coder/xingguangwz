@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArticleCard } from '../components/cards/ArticleCard';
 import { ColumnCard } from '../components/cards/ColumnCard';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/StateFeedback';
+import { UiButton, UiSectionHeader } from '../components/ui';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { articleService, columnService } from '../services/api';
 import { ColumnSlug } from '../types';
@@ -44,45 +45,42 @@ export function ColumnsPage() {
         )}
       </section>
 
-      <section aria-labelledby="column-filter-heading" className="pt-8 border-t border-[var(--border-hairline)]">
-        <div className="flex flex-col gap-4 mb-6">
-          <h2
-            id="column-filter-heading"
-            className="font-editorial text-2xl font-semibold text-[var(--text-primary)]"
-          >
-            按栏目浏览文章
-          </h2>
+      <section aria-labelledby="column-filter-heading" className="pt-10 border-t border-[var(--border-hairline)]">
+        <UiSectionHeader
+          kicker="分类筛选"
+          title="按栏目浏览文章"
+          titleId="column-filter-heading"
+        />
 
-          {columnsQuery.data && (
-            <div className="flex flex-wrap items-center gap-2">
+        {columnsQuery.data && (
+          <div className="flex flex-wrap items-center gap-2 mb-6">
+            <button
+              type="button"
+              onClick={() => setSelectedSlug('all')}
+              className={`btn-tactile px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer min-h-[40px] whitespace-nowrap border ${
+                selectedSlug === 'all'
+                  ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              全部栏目
+            </button>
+            {columnsQuery.data.map((col) => (
               <button
+                key={col.id}
                 type="button"
-                onClick={() => setSelectedSlug('all')}
-                className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer min-h-[38px] whitespace-nowrap border ${
-                  selectedSlug === 'all'
+                onClick={() => setSelectedSlug(col.slug)}
+                className={`btn-tactile px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer min-h-[40px] whitespace-nowrap border ${
+                  selectedSlug === col.slug
                     ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                全部栏目
+                {col.name}
               </button>
-              {columnsQuery.data.map((col) => (
-                <button
-                  key={col.id}
-                  type="button"
-                  onClick={() => setSelectedSlug(col.slug)}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer min-h-[38px] whitespace-nowrap border ${
-                    selectedSlug === col.slug
-                      ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {col.name}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+            ))}
+          </div>
+        )}
 
         {articlesQuery.status === 'loading' && <LoadingSkeleton rows={3} />}
         {articlesQuery.status === 'error' && (
@@ -93,16 +91,12 @@ export function ColumnsPage() {
         )}
         {articlesQuery.status === 'empty' && (
           <EmptyState
-            title="该栏目暂无示例文章"
-            description="当前为 V1.0 演示阶段，你可以切换回全部栏目查看已收录的示例文章。"
+            title="该栏目暂无收录文章"
+            description="编辑部正在整理更多篇目，你可以切换回全部栏目浏览已发布内容。"
             action={
-              <button
-                type="button"
-                onClick={() => setSelectedSlug('all')}
-                className="rounded-lg bg-[var(--accent-sage)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-sage-hover)] transition-colors cursor-pointer min-h-[44px]"
-              >
+              <UiButton onClick={() => setSelectedSlug('all')}>
                 查看全部文章
-              </button>
+              </UiButton>
             }
           />
         )}

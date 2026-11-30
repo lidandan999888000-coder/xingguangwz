@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen, CalendarCheck2, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EditorialImage } from '../../components/common/EditorialImage';
+import { UiCard, UiLinkButton } from '../../components/ui';
 import { ArticleItem } from '../../types';
 import { formatChineseDate, formatReadMinutes, getGreetingPeriod } from '../../utils/format';
 
@@ -17,8 +18,8 @@ export function MorningBreakfastSection({
   const leadPassage = article.content[0] ?? article.excerpt;
 
   return (
-    <section aria-labelledby="magazine-cover-heading" className="pt-6 sm:pt-10 pb-8 space-y-8">
-      {/* 刊物题头条：问候语、期刊期号与品牌情绪副标题 */}
+    <section aria-labelledby="magazine-cover-heading" className="pt-6 sm:pt-10 pb-4 space-y-6 sm:space-y-8">
+      {/* 刊物题头条：问候语、期刊期号与今日打卡快捷入口 */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-hairline)]">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[var(--text-secondary)]">
           <span className="font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
@@ -34,7 +35,7 @@ export function MorningBreakfastSection({
 
         <Link
           to="/checkin"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4 whitespace-nowrap shrink-0 min-h-[36px]"
         >
           <CalendarCheck2 className="w-3.5 h-3.5" aria-hidden="true" />
           <span>今日阅读打卡</span>
@@ -42,7 +43,7 @@ export function MorningBreakfastSection({
       </div>
 
       {/* 一、首屏主视觉区域（现代生活杂志封面风格） */}
-      <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] card-editorial overflow-hidden">
+      <UiCard tone="elevated" padding="none" radius="lg" className="overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <Link
             to={`/articles/${article.id}`}
@@ -52,7 +53,7 @@ export function MorningBreakfastSection({
               src={article.coverImage}
               alt={article.coverAlt}
               titleFallback={article.title}
-              aspectClassName="aspect-[16/10] lg:aspect-auto lg:h-full min-h-[240px] sm:min-h-[320px]"
+              aspectClassName="aspect-[16/10] lg:aspect-auto lg:h-full min-h-[240px] sm:min-h-[340px]"
             />
           </Link>
 
@@ -75,7 +76,7 @@ export function MorningBreakfastSection({
 
               <h1
                 id="magazine-cover-heading"
-                className="mt-4 font-editorial text-2xl sm:text-3xl lg:text-[32px] font-semibold text-[var(--text-primary)] leading-[1.34]"
+                className="mt-4 font-editorial text-2xl sm:text-3xl lg:text-[32px] font-semibold text-[var(--text-primary)] leading-[1.35]"
               >
                 <Link
                   to={`/articles/${article.id}`}
@@ -101,26 +102,25 @@ export function MorningBreakfastSection({
                 <span>{formatChineseDate(article.publishedAt)}</span>
               </div>
 
-              <Link
-                to={`/articles/${article.id}`}
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-sage)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-sage-hover)] transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
-              >
+              <UiLinkButton to={`/articles/${article.id}`} variant="primary" size="md">
                 <span>开始今日阅读</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
+              </UiLinkButton>
             </div>
           </div>
         </div>
-      </div>
+      </UiCard>
 
-      {/* 二、每日精神早餐：今日主题、情绪引导与短篇晨读 */}
-      <div
+      {/* 二、每日精神早餐：柔和杏米底色晨读导语 */}
+      <UiCard
+        tone="apricot"
+        padding="md"
+        radius="md"
         aria-labelledby="morning-breakfast-heading"
-        className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 p-5 sm:p-7"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
+            <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-warm-brown)]">
               <Sparkles className="w-3.5 h-3.5 text-[var(--accent-warm)]" aria-hidden="true" />
               <span>每日精神早餐 · 今日晨读主题</span>
             </div>
@@ -130,7 +130,7 @@ export function MorningBreakfastSection({
             >
               在热茶变凉之前，先把这一天的呼吸放平
             </h2>
-            <p className="text-sm text-[var(--text-secondary)] leading-[1.8]">
+            <p className="text-sm text-[var(--text-secondary)] leading-[1.82]">
               “{leadPassage}”
             </p>
           </div>
@@ -148,17 +148,14 @@ export function MorningBreakfastSection({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <Link
-                to={`/articles/${article.id}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-4 py-2 text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-sage)]/55 transition-colors min-h-[40px]"
-              >
+              <UiLinkButton to={`/articles/${article.id}`} variant="secondary" size="sm">
                 <BookOpen className="w-3.5 h-3.5 text-[var(--accent-sage)]" aria-hidden="true" />
                 <span>读完本期早餐</span>
-              </Link>
+              </UiLinkButton>
               {extraMorningArticle && (
                 <Link
                   to={`/articles/${extraMorningArticle.id}`}
-                  className="text-xs sm:text-sm font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4"
+                  className="inline-flex items-center min-h-[40px] text-xs sm:text-sm font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4"
                 >
                   再读一篇生活美学
                 </Link>
@@ -166,7 +163,7 @@ export function MorningBreakfastSection({
             </div>
           </div>
         </div>
-      </div>
+      </UiCard>
     </section>
   );
 }

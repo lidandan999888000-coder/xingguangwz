@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ArticleCard } from '../../components/cards/ArticleCard';
 import { EditorialImage } from '../../components/common/EditorialImage';
+import { UiCard, UiSectionHeader } from '../../components/ui';
 import { ArticleItem } from '../../types';
 import { formatReadMinutes } from '../../utils/format';
 
@@ -15,36 +16,28 @@ export function LightMomentSection({ articles }: LightMomentSectionProps) {
 
   return (
     <section aria-labelledby="light-moment-heading" className="py-10 sm:py-12 border-t border-[var(--border-hairline)]">
-      <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 p-5 sm:p-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-          <div>
-            <p className="text-xs font-medium text-[var(--accent-warm)]">
-              片刻喘息
-            </p>
-            <h2
-              id="light-moment-heading"
-              className="mt-1 font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]"
+      <UiCard tone="soft" padding="lg" radius="lg">
+        <UiSectionHeader
+          kicker="片刻喘息"
+          kickerTone="warm"
+          title="今日轻松一下"
+          titleId="light-moment-heading"
+          description="不必每分钟都保持严肃，用两三分钟的小趣事把肩颈松下来。"
+          action={
+            <Link
+              to="/columns/light-moment"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] underline-offset-4 hover:underline whitespace-nowrap shrink-0 min-h-[40px]"
             >
-              今日轻松一下
-            </h2>
-            <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-              不必每分钟都保持严肃，用两三分钟的小趣事把肩颈松下来。
-            </p>
-          </div>
-
-          <Link
-            to="/columns/light-moment"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] underline-offset-4 hover:underline whitespace-nowrap shrink-0 min-h-[40px]"
-          >
-            <span>进入轻松一刻</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </Link>
-        </div>
+              <span>进入轻松一刻</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          }
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           <Link
             to={`/articles/${leadArticle.id}`}
-            className="group card-editorial lg:col-span-7 flex flex-col sm:flex-row rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] overflow-hidden hover:border-[var(--accent-sage)]/55"
+            className="group card-editorial lg:col-span-7 flex flex-col sm:flex-row rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] overflow-hidden hover:border-[var(--accent-sage)]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sage)]"
           >
             <div className="sm:w-1/2 shrink-0">
               <EditorialImage
@@ -82,7 +75,7 @@ export function LightMomentSection({ articles }: LightMomentSectionProps) {
             ))}
           </div>
         </div>
-      </div>
+      </UiCard>
     </section>
   );
 }

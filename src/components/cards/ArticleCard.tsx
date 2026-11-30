@@ -47,7 +47,7 @@ export function ArticleCard({
               {article.title}
             </h3>
 
-            <p className="mt-3 text-sm sm:text-[15px] text-[var(--text-secondary)] leading-[1.75] line-clamp-3">
+            <p className="mt-3 text-sm sm:text-[15px] text-[var(--text-secondary)] leading-[1.78] line-clamp-3">
               {article.subtitle}
             </p>
 
@@ -60,9 +60,9 @@ export function ArticleCard({
             <span>
               文 / {article.author} · {formatChineseDate(article.publishedAt)}
             </span>
-            <span className="inline-flex items-center gap-1 font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
+            <span className="inline-flex items-center gap-1 font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] whitespace-nowrap shrink-0">
               <span>细读全文</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
             </span>
           </div>
         </div>
@@ -74,10 +74,10 @@ export function ArticleCard({
     return (
       <Link
         to={`/articles/${article.id}`}
-        className="group card-editorial flex items-stretch gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-4 sm:p-5 transition-colors duration-150 hover:border-[var(--accent-sage)]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sage)]"
+        className="group card-editorial flex items-stretch gap-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-4 sm:p-5 hover:border-[var(--accent-sage)]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sage)]"
       >
         {article.coverImage && (
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden shrink-0 border border-[var(--border-hairline)]">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden shrink-0 border border-[var(--border-hairline)]">
             <EditorialImage
               src={article.coverImage}
               alt={article.coverAlt}
@@ -154,11 +154,11 @@ export function ArticleCard({
             <span>{formatReadMinutes(article.readMinutes)}</span>
           </div>
 
-          <h3 className="mt-2.5 font-editorial text-lg sm:text-xl font-semibold text-[var(--text-primary)] leading-[1.4] group-hover:text-[var(--accent-sage-ink)] dark:group-hover:text-[var(--accent-sage)] transition-colors">
+          <h3 className="mt-2.5 font-editorial text-lg sm:text-xl font-semibold text-[var(--text-primary)] leading-[1.42] group-hover:text-[var(--accent-sage-ink)] dark:group-hover:text-[var(--accent-sage)] transition-colors">
             {article.title}
           </h3>
 
-          <p className="mt-2.5 text-sm text-[var(--text-secondary)] leading-[1.7] line-clamp-2">
+          <p className="mt-2.5 text-sm text-[var(--text-secondary)] leading-[1.72] line-clamp-2">
             {article.subtitle}
           </p>
         </div>

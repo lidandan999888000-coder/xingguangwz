@@ -1,4 +1,5 @@
 import { Check, Sparkles } from 'lucide-react';
+import { UiButton, UiCard } from '../../components/ui';
 import { PetItem, UserPetItem } from '../../types';
 
 interface PetDecorShopTabProps {
@@ -31,14 +32,19 @@ export function PetDecorShopTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-xs sm:text-sm">
+      <UiCard
+        tone="apricot"
+        padding="sm"
+        radius="md"
+        className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"
+      >
         <span className="text-[var(--text-secondary)]">
           所有道具与装饰均可用阅读和打卡获得的心光值免费兑换，不设任何付费门槛。
         </span>
         <span className="font-semibold text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] tabular-nums whitespace-nowrap">
           当前心光值：{lightPoints}
         </span>
-      </div>
+      </UiCard>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {items.map((item) => {
@@ -48,9 +54,12 @@ export function PetDecorShopTab({
           const canAfford = lightPoints >= item.costLightPoints;
 
           return (
-            <div
+            <UiCard
               key={item.id}
-              className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-4 flex flex-col justify-between gap-4"
+              tone="elevated"
+              padding="sm"
+              radius="md"
+              className="flex flex-col justify-between gap-4"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)] tabular-nums">
@@ -81,15 +90,11 @@ export function PetDecorShopTab({
                 </span>
 
                 {isDecor && qty > 0 ? (
-                  <button
-                    type="button"
+                  <UiButton
+                    size="sm"
+                    variant={isEquipped ? 'soft' : 'primary'}
                     disabled={busy}
                     onClick={() => void onEquipDecor(isEquipped ? null : item.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer min-h-[38px] ${
-                      isEquipped
-                        ? 'border border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]'
-                        : 'bg-[var(--accent-sage)] text-white hover:bg-[var(--accent-sage-hover)]'
-                    }`}
                   >
                     {isEquipped ? (
                       <>
@@ -99,20 +104,20 @@ export function PetDecorShopTab({
                     ) : (
                       <span>佩戴装饰</span>
                     )}
-                  </button>
+                  </UiButton>
                 ) : (
-                  <button
-                    type="button"
+                  <UiButton
+                    size="sm"
+                    variant="primary"
                     disabled={busy || !canAfford}
                     onClick={() => void onRedeem(item.id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-sage)] px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--accent-sage-hover)] disabled:opacity-45 transition-colors cursor-pointer min-h-[38px]"
                   >
                     <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{canAfford ? '免费兑换' : '心光值不足'}</span>
-                  </button>
+                  </UiButton>
                 )}
               </div>
-            </div>
+            </UiCard>
           );
         })}
       </div>

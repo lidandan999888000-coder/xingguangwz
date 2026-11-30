@@ -1,4 +1,5 @@
 import { EmptyState } from '../../components/common/StateFeedback';
+import { UiCard } from '../../components/ui';
 import { PetGrowthLog } from '../../types';
 
 const EVENT_LABEL: Record<PetGrowthLog['eventType'], string> = {
@@ -23,7 +24,7 @@ export function PetGrowthLogTab({ logs }: { logs: PetGrowthLog[] }) {
   if (logs.length === 0) {
     return (
       <EmptyState
-        title="还没有成长记录"
+        title="还没有陪伴手账记录"
         description="陪萌宠互动一次，或者读完一篇文章，这里就会留下温暖的时间足迹。"
       />
     );
@@ -32,11 +33,14 @@ export function PetGrowthLogTab({ logs }: { logs: PetGrowthLog[] }) {
   return (
     <div className="space-y-3">
       {logs.map((log) => (
-        <div
+        <UiCard
           key={log.id}
-          className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5"
+          tone="elevated"
+          padding="sm"
+          radius="md"
+          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
         >
-          <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 min-w-0">
             <span className="text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] whitespace-nowrap shrink-0">
               {EVENT_LABEL[log.eventType]}
             </span>
@@ -47,7 +51,7 @@ export function PetGrowthLogTab({ logs }: { logs: PetGrowthLog[] }) {
           <span className="text-xs text-[var(--text-muted)] tabular-nums whitespace-nowrap shrink-0">
             {formatTimeLabel(log.createdAt)}
           </span>
-        </div>
+        </UiCard>
       ))}
     </div>
   );

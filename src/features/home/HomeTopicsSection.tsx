@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EditorialImage } from '../../components/common/EditorialImage';
+import { UiSectionHeader } from '../../components/ui';
 import { TopicCollection } from '../../types';
 
 interface HomeTopicsSectionProps {
@@ -15,30 +16,22 @@ export function HomeTopicsSection({ topics }: HomeTopicsSectionProps) {
       aria-labelledby="home-topics-heading"
       className="py-10 sm:py-12 border-t border-[var(--border-hairline)]"
     >
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
-        <div>
-          <p className="text-xs font-medium text-[var(--accent-warm)]">
-            策划辑录
-          </p>
-          <h2
-            id="home-topics-heading"
-            className="mt-1 font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]"
+      <UiSectionHeader
+        kicker="策划辑录"
+        kickerTone="warm"
+        title="精选专题推荐"
+        titleId="home-topics-heading"
+        description="按生活季节与当下心境，把不同栏目的好文字编成一本小册子。"
+        action={
+          <Link
+            to="/topics"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4 whitespace-nowrap shrink-0 min-h-[40px]"
           >
-            精选专题推荐
-          </h2>
-          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-            按生活季节与当下心境，把不同栏目的好文字编成一本小册子。
-          </p>
-        </div>
-
-        <Link
-          to="/topics"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4 whitespace-nowrap shrink-0 min-h-[40px]"
-        >
-          <span>查看全部专题</span>
-          <ArrowRight className="w-4 h-4" aria-hidden="true" />
-        </Link>
-      </div>
+            <span>查看全部专题</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        }
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {topics.map((topic, index) => (

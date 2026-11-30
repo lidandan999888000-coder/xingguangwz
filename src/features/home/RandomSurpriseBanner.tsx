@@ -1,4 +1,5 @@
 import { Shuffle } from 'lucide-react';
+import { UiButton, UiCard } from '../../components/ui';
 
 interface RandomSurpriseBannerProps {
   onOpenSurprise: () => void;
@@ -7,7 +8,12 @@ interface RandomSurpriseBannerProps {
 export function RandomSurpriseBanner({ onOpenSurprise }: RandomSurpriseBannerProps) {
   return (
     <section aria-labelledby="random-surprise-heading" className="py-8 sm:py-10">
-      <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--accent-sage-soft)]/85 px-6 sm:px-10 py-8 sm:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+      <UiCard
+        tone="sage"
+        padding="lg"
+        radius="lg"
+        className="flex flex-col md:flex-row md:items-center md:justify-between gap-6"
+      >
         <div className="max-w-xl">
           <p className="text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
             随机惊喜入口
@@ -23,15 +29,11 @@ export function RandomSurpriseBanner({ onOpenSurprise }: RandomSurpriseBannerPro
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenSurprise}
-          className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-[var(--accent-sage)] px-6 py-3.5 text-sm font-medium text-white hover:bg-[var(--accent-sage-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[48px]"
-        >
+        <UiButton onClick={onOpenSurprise} variant="primary" size="lg">
           <Shuffle className="w-4 h-4" aria-hidden="true" />
           <span>抽取一篇惊喜文章</span>
-        </button>
-      </div>
+        </UiButton>
+      </UiCard>
     </section>
   );
 }

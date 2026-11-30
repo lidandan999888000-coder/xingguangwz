@@ -48,18 +48,18 @@ export function ColumnCard({ column, index }: ColumnCardProps) {
   return (
     <Link
       to={`/columns/${column.slug}`}
-      className="group card-editorial flex flex-col justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-4 sm:p-5 hover:border-[var(--accent-sage)]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sage)] min-h-[146px]"
+      className="group card-editorial flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-4 sm:p-5 hover:border-[var(--accent-sage)]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sage)] min-h-[150px]"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg shrink-0 transition-transform duration-200 group-hover:scale-105"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl shrink-0 transition-transform duration-200 group-hover:scale-105"
             style={{
               backgroundColor: softBg,
               color: accent,
             }}
           >
-            <Icon className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" />
+            <Icon className="w-[18px] h-[18px]" strokeWidth={1.85} aria-hidden="true" />
           </span>
           <span className="text-[11px] font-medium text-[var(--text-muted)] tabular-nums">
             {orderLabel}

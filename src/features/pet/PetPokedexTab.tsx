@@ -1,6 +1,7 @@
 import { CheckCircle2, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { PetAvatar } from '../../components/pet/PetAvatar';
+import { UiCard } from '../../components/ui';
 import { PetSpecies, PetSpeciesId, PetStageLevel } from '../../types';
 
 interface PetPokedexTabProps {
@@ -15,8 +16,15 @@ export function PetPokedexTab({
   currentStageLevel,
 }: PetPokedexTabProps) {
   const [inspectId, setInspectId] = useState<PetSpeciesId>(currentSpeciesId);
+  const [previewStage, setPreviewStage] = useState<PetStageLevel>(currentStageLevel);
+
   const activeSpecies = speciesList.find((s) => s.id === inspectId) ?? speciesList[0];
   const isCurrentPartner = activeSpecies.id === currentSpeciesId;
+
+  const handleSelectSpecies = (id: PetSpeciesId) => {
+    setInspectId(id);
+    setPreviewStage(id === currentSpeciesId ? currentStageLevel : 1);
+  };
 
   return (
     <div className="space-y-5">
@@ -27,11 +35,11 @@ export function PetPokedexTab({
             <button
               key={species.id}
               type="button"
-              onClick={() => setInspectId(species.id)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[38px] ${
+              onClick={() => handleSelectSpecies(species.id)}
+              className={`btn-tactile px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer whitespace-nowrap min-h-[40px] border ${
                 active
-                  ? 'bg-[var(--accent-sage)] text-white'
-                  : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               {species.name}
@@ -41,15 +49,29 @@ export function PetPokedexTab({
         })}
       </div>
 
-      <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-        <PetAvatar
-          imageUrl={activeSpecies.imageUrl}
-          name={activeSpecies.name}
-          stageLevel={isCurrentPartner ? currentStageLevel : 1}
-          accentHex={activeSpecies.themeColorHex}
-          size="md"
-        />
-        <div>
+      <UiCard
+        tone="elevated"
+        padding="md"
+        radius="md"
+        className="flex flex-col sm:flex-row items-start sm:items-center gap-5"
+      >
+        <div
+          className="rounded-2xl p-1 shrink-0"
+          style={{
+            background: `radial-gradient(circle at 50% 45%, ${activeSpecies.themeColorHex}20 0%, transparent 72%)`,
+          }}
+        >
+          <PetAvatar
+            speciesId={activeSpecies.id}
+            imageUrl={activeSpecies.imageUrl}
+            name={activeSpecies.name}
+            stageLevel={previewStage}
+            accentHex={activeSpecies.themeColorHex}
+            size="md"
+            showStageBadge={true}
+          />
+        </div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
             <span>{activeSpecies.personality}</span>
             <span aria-hidden="true">·</span>
@@ -61,8 +83,13 @@ export function PetPokedexTab({
           <p className="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">
             {activeSpecies.bio}
           </p>
+          {activeSpecies.id === 'fox' && (
+            <p className="mt-2 text-[11px] text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
+              点击下方任意阶段卡片即可预览暖心小狐狸对应阶段的外观变化。
+            </p>
+          )}
         </div>
-      </div>
+      </UiCard>
 
       <div className="space-y-3">
         <h4 className="text-xs font-semibold tracking-wider text-[var(--text-muted)]">
@@ -72,13 +99,18 @@ export function PetPokedexTab({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {activeSpecies.stages.map((stage) => {
             const unlocked = isCurrentPartner && currentStageLevel >= stage.stageLevel;
+            const isPreviewing = previewStage === stage.stageLevel;
             return (
-              <div
+              <button
                 key={stage.stageLevel}
-                className={`rounded-xl border p-4 transition-colors ${
-                  unlocked
-                    ? 'border-[var(--accent-sage)]/55 bg-[var(--accent-sage-soft)]/50'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]'
+                type="button"
+                onClick={() => setPreviewStage(stage.stageLevel)}
+                className={`btn-tactile text-left rounded-2xl border p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sage)] ${
+                  isPreviewing
+                    ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)]/70 ring-1 ring-[var(--accent-sage)]/30'
+                    : unlocked
+                    ? 'border-[var(--accent-sage)]/45 bg-[var(--accent-sage-soft)]/40 hover:border-[var(--accent-sage)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] hover:border-[var(--accent-sage)]/50'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -110,7 +142,7 @@ export function PetPokedexTab({
                 <p className="mt-2.5 text-[11px] text-[var(--text-muted)] tabular-nums">
                   解锁条件：累计经验 {stage.requiredExp} · 打卡 {stage.requiredCheckinDays} 天 · 亲密度 {stage.requiredIntimacy}
                 </p>
-              </div>
+              </button>
             );
           })}
         </div>

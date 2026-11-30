@@ -2,6 +2,7 @@ import { Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { ArticleCard } from '../components/cards/ArticleCard';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/StateFeedback';
+import { UiButton } from '../components/ui';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { articleService, columnService } from '../services/api';
 import { ColumnSlug } from '../types';
@@ -29,7 +30,7 @@ export function SearchPage() {
           寻找合拍的文字
         </h1>
         <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-          输入标题关键词、作者或心境词汇，检索示例馆藏中的原创文章。
+          输入标题关键词、作者或心境词汇，检索馆藏中的温暖原创文章。
         </p>
 
         <div className="mt-5 relative">
@@ -43,28 +44,28 @@ export function SearchPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="例如：清晨、书店、睡前、猫咪..."
             aria-label="搜索心光日记文章"
-            className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] pl-11 pr-11 py-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-sage)] min-h-[48px]"
+            className="w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] pl-11 pr-12 py-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-sage)] min-h-[48px]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="清空搜索关键词"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <div className="mt-3.5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
           <span>常搜词：</span>
           {SUGGESTED_KEYWORDS.map((word) => (
             <button
               key={word}
               type="button"
               onClick={() => setQuery(word)}
-              className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-3 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-sage)]/50 transition-colors cursor-pointer min-h-[32px]"
+              className="btn-tactile rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-sage)]/50 cursor-pointer min-h-[36px]"
             >
               {word}
             </button>
@@ -73,11 +74,11 @@ export function SearchPage() {
       </header>
 
       {columnsQuery.data && (
-        <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-[var(--border-hairline)]">
+        <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-[var(--border-hairline)]">
           <button
             type="button"
             onClick={() => setSelectedSlug('all')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[36px] border ${
+            className={`btn-tactile px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer whitespace-nowrap min-h-[40px] border ${
               selectedSlug === 'all'
                 ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
                 : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -90,7 +91,7 @@ export function SearchPage() {
               key={col.id}
               type="button"
               onClick={() => setSelectedSlug(col.slug)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[36px] border ${
+              className={`btn-tactile px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer whitespace-nowrap min-h-[40px] border ${
                 selectedSlug === col.slug
                   ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -115,23 +116,21 @@ export function SearchPage() {
             title="没有找到完全匹配的篇目"
             description="试试缩短关键词，或者切换回全部栏目看看。"
             action={
-              <button
-                type="button"
+              <UiButton
                 onClick={() => {
                   setQuery('');
                   setSelectedSlug('all');
                 }}
-                className="rounded-lg bg-[var(--accent-sage)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-sage-hover)] transition-colors cursor-pointer min-h-[44px]"
               >
                 重置搜索条件
-              </button>
+              </UiButton>
             }
           />
         )}
         {searchQuery.status === 'success' && searchQuery.data && (
           <div>
             <p className="mb-5 text-xs text-[var(--text-muted)] tabular-nums">
-              共找到 {searchQuery.data.length} 篇相关内容（V1.0 Mock 示例库）
+              共找到 {searchQuery.data.length} 篇相关内容
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {searchQuery.data.map((article) => (

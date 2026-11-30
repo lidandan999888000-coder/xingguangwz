@@ -16,7 +16,7 @@ export function MobileBottomNav() {
       aria-label="移动端底部导航"
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--bg-canvas)]/95 backdrop-blur-md border-t border-[var(--border-hairline)] pb-safe"
     >
-      <div className="grid grid-cols-4 h-14 px-1">
+      <div className="grid grid-cols-4 h-[58px] px-1.5">
         {MOBILE_TABS.map((tab) => {
           const Icon = tab.icon;
           const isExactCurrent = location.pathname === tab.to;
@@ -32,26 +32,26 @@ export function MobileBottomNav() {
                 }
               }}
               className={({ isActive }) =>
-                `relative flex flex-col items-center justify-center min-h-[44px] rounded-xl transition-all duration-150 active:scale-95 active:bg-[var(--accent-sage-soft)]/45 ${
+                `relative flex flex-col items-center justify-center min-h-[44px] rounded-xl transition-colors duration-150 active:scale-95 ${
                   isActive
-                    ? 'text-[var(--accent-sage)]'
+                    ? 'text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`
               }
             >
               {({ isActive }) => (
                 <>
-                  {isActive && (
-                    <span
+                  <span
+                    className={`inline-flex items-center justify-center rounded-full px-3.5 py-0.5 transition-colors duration-150 ${
+                      isActive ? 'bg-[var(--accent-sage-soft)]' : 'bg-transparent'
+                    }`}
+                  >
+                    <Icon
+                      className="w-[19px] h-[19px]"
+                      strokeWidth={isActive ? 2.15 : 1.7}
                       aria-hidden="true"
-                      className="absolute top-1 h-[2px] w-5 rounded-full bg-[var(--accent-sage)]"
                     />
-                  )}
-                  <Icon
-                    className="w-5 h-5 transition-transform duration-150"
-                    strokeWidth={isActive ? 2.2 : 1.65}
-                    aria-hidden="true"
-                  />
+                  </span>
                   <span
                     className={`mt-0.5 text-[11px] leading-none whitespace-nowrap ${
                       isActive ? 'font-semibold' : 'font-medium'

@@ -42,121 +42,6 @@
   }
 }
 
-/* 有机挤压拉伸呼吸（以底部为重心，像真正的小动物轻轻起伏） */
-@keyframes petOrganicBreathe {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
-  }
-  45% {
-    transform: translate3d(0, -2px, 0) scaleX(0.985) scaleY(1.028);
-  }
-  75% {
-    transform: translate3d(0, 0.5px, 0) scaleX(1.014) scaleY(0.986);
-  }
-}
-
-/* 偶尔灵动歪头轻跳（隔几秒轻轻雀跃一下，不机械晃动） */
-@keyframes petOrganicPerk {
-  0%, 80%, 100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  84% {
-    transform: translate3d(0, -4px, 0) rotate(-3.5deg);
-  }
-  88% {
-    transform: translate3d(0, 0, 0) rotate(2.5deg);
-  }
-  92% {
-    transform: translate3d(0, -2.5px, 0) rotate(-1.5deg);
-  }
-  96% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-}
-
-/* 互动 1：摸摸 — 开心蹭手心 + 轻柔揉捏弹跳 */
-@keyframes petReactPet {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg);
-  }
-  18% {
-    transform: translate3d(0, 2px, 0) scale(1.08, 0.91) rotate(-3deg);
-  }
-  42% {
-    transform: translate3d(0, -8px, 0) scale(0.95, 1.07) rotate(4deg);
-  }
-  65% {
-    transform: translate3d(0, -3px, 0) scale(1.04, 0.96) rotate(-4deg);
-  }
-  84% {
-    transform: translate3d(0, -1px, 0) scale(0.99, 1.02) rotate(2deg);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg);
-  }
-}
-
-/* 互动 2：喂食 — 开心咀嚼三连小跳 */
-@keyframes petReactFeed {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1, 1);
-  }
-  15% {
-    transform: translate3d(0, 2px, 0) scale(1.07, 0.92);
-  }
-  30% {
-    transform: translate3d(0, -5px, 0) scale(0.97, 1.05);
-  }
-  48% {
-    transform: translate3d(0, 1.5px, 0) scale(1.06, 0.93);
-  }
-  65% {
-    transform: translate3d(0, -4px, 0) scale(0.98, 1.04);
-  }
-  82% {
-    transform: translate3d(0, 1px, 0) scale(1.03, 0.97);
-  }
-}
-
-/* 互动 3：陪伴 — 温柔靠拢依偎摇曳 */
-@keyframes petReactAccompany {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-  }
-  25% {
-    transform: translate3d(-2.5px, -2px, 0) rotate(-4.5deg) scale(1.03, 0.98);
-  }
-  58% {
-    transform: translate3d(2.5px, -3px, 0) rotate(4deg) scale(1.02, 1.01);
-  }
-  82% {
-    transform: translate3d(-1px, -1px, 0) rotate(-1.5deg) scale(1.01);
-  }
-}
-
-/* 互动 4：玩耍 — 雀跃连跳翻滚 */
-@keyframes petReactPlay {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg);
-  }
-  14% {
-    transform: translate3d(0, 3px, 0) scale(1.1, 0.89) rotate(0deg);
-  }
-  34% {
-    transform: translate3d(0, -12px, 0) scale(0.94, 1.08) rotate(-8deg);
-  }
-  54% {
-    transform: translate3d(0, 2px, 0) scale(1.08, 0.91) rotate(3deg);
-  }
-  72% {
-    transform: translate3d(0, -7px, 0) scale(0.97, 1.04) rotate(7deg);
-  }
-  88% {
-    transform: translate3d(0, 1px, 0) scale(1.03, 0.97) rotate(-2deg);
-  }
-}
-
-/* 互动光晕扩散 */
 @keyframes petHaloPulse {
   0% {
     opacity: 0.75;
@@ -168,7 +53,6 @@
   }
 }
 
-/* 互动粒子三向飘散 */
 @keyframes petParticleLeft {
   0% {
     opacity: 0;
@@ -268,39 +152,19 @@
     box-shadow: var(--shadow-card-hover);
   }
 
+  .btn-tactile {
+    transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .btn-tactile:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
   .page-transition-enter {
     animation: pageEnter 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .pet-organic-breathe {
-    transform-origin: center bottom;
-    animation: petOrganicBreathe 3.8s ease-in-out infinite;
-    will-change: transform;
-  }
-
-  .pet-organic-perk {
-    transform-origin: center bottom;
-    animation: petOrganicPerk 6.2s ease-in-out infinite;
-  }
-
-  .pet-react-pet {
-    transform-origin: center bottom;
-    animation: petReactPet 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .pet-react-feed {
-    transform-origin: center bottom;
-    animation: petReactFeed 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .pet-react-accompany {
-    transform-origin: center bottom;
-    animation: petReactAccompany 780ms ease-in-out both;
-  }
-
-  .pet-react-play {
-    transform-origin: center bottom;
-    animation: petReactPlay 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .pet-halo-pulse {
@@ -337,12 +201,6 @@
   }
 
   .page-transition-enter,
-  .pet-organic-breathe,
-  .pet-organic-perk,
-  .pet-react-pet,
-  .pet-react-feed,
-  .pet-react-accompany,
-  .pet-react-play,
   .pet-halo-pulse,
   .pet-particle-left,
   .pet-particle-center,

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArticleCard } from '../components/cards/ArticleCard';
 import { EditorialImage } from '../components/common/EditorialImage';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/StateFeedback';
+import { UiLinkButton } from '../components/ui';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { useTheme } from '../hooks/useTheme';
 import { articleService, columnService } from '../services/api';
@@ -56,12 +57,7 @@ export function ColumnDetailPage() {
           title="没有找到这个栏目"
           description="该栏目链接可能已调整，请返回十二栏目总览重新挑选。"
           action={
-            <Link
-              to="/columns"
-              className="rounded-lg bg-[var(--accent-sage)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-sage-hover)] transition-colors min-h-[44px] inline-flex items-center"
-            >
-              返回全部栏目
-            </Link>
+            <UiLinkButton to="/columns">返回全部栏目</UiLinkButton>
           }
         />
       </div>
@@ -76,14 +72,14 @@ export function ColumnDetailPage() {
       <div>
         <Link
           to="/columns"
-          className="inline-flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors min-h-[40px]"
+          className="inline-flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors min-h-[44px]"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>返回十二栏目</span>
         </Link>
 
         <header
-          className="mt-4 rounded-3xl border border-[var(--border-hairline)] overflow-hidden card-editorial"
+          className="mt-3 rounded-3xl border border-[var(--border-hairline)] overflow-hidden card-editorial"
           style={{ backgroundColor: softBg }}
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
@@ -105,7 +101,7 @@ export function ColumnDetailPage() {
               <p className="mt-2.5 font-editorial text-base sm:text-lg text-[var(--text-secondary)]">
                 {column.subtitle}
               </p>
-              <p className="mt-3.5 text-sm text-[var(--text-secondary)] leading-[1.8] max-w-xl">
+              <p className="mt-3.5 text-sm text-[var(--text-secondary)] leading-[1.82] max-w-xl">
                 {column.description}
               </p>
             </div>
@@ -117,7 +113,7 @@ export function ColumnDetailPage() {
                   alt={column.coverAlt ?? column.name}
                   titleFallback={column.name}
                   accentHex={accent}
-                  aspectClassName="aspect-[16/10] lg:aspect-auto lg:h-full min-h-[200px]"
+                  aspectClassName="aspect-[16/10] lg:aspect-auto lg:h-full min-h-[210px]"
                 />
               </div>
             )}
@@ -128,14 +124,9 @@ export function ColumnDetailPage() {
       {articles.length === 0 ? (
         <EmptyState
           title="该栏目文章正在编排中"
-          description="V1.0 演示阶段优先收录了首页代表性篇目，你可以先浏览其他栏目文章。"
+          description="目前优先收录了部分代表性篇目，你可以先浏览其他栏目里的温暖故事。"
           action={
-            <Link
-              to="/columns"
-              className="rounded-lg bg-[var(--accent-sage)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-sage-hover)] transition-colors min-h-[44px] inline-flex items-center"
-            >
-              浏览其他栏目
-            </Link>
+            <UiLinkButton to="/columns">浏览其他栏目</UiLinkButton>
           }
         />
       ) : (

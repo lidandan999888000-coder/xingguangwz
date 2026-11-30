@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import { useTheme } from '../../hooks/useTheme';
 import { MOCK_DATA_NOTICE } from '../../services/api';
 import { BrandLogo } from '../common/BrandLogo';
+import { UiButton } from '../ui';
 
 export function Footer() {
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 mt-20 pb-20 md:pb-12">
+    <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 mt-20 pb-24 md:pb-12">
       <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 py-12 sm:py-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
           <div className="md:col-span-5 space-y-3.5">
@@ -20,11 +21,7 @@ export function Footer() {
               面向中文读者的温暖治愈系生活阅读刊物。慢下来，在清晨或睡前读一篇不喧哗的好文章。
             </p>
             <div className="pt-2">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-sage)]/45 transition-colors cursor-pointer min-h-[40px]"
-              >
+              <UiButton variant="secondary" size="sm" onClick={toggleTheme} className="min-h-[44px]">
                 {isDark ? (
                   <>
                     <Sun className="w-3.5 h-3.5 text-[var(--accent-warm)]" aria-hidden="true" />
@@ -36,7 +33,7 @@ export function Footer() {
                     <span>开启深色阅读模式</span>
                   </>
                 )}
-              </button>
+              </UiButton>
             </div>
           </div>
 
@@ -44,42 +41,25 @@ export function Footer() {
             <h3 className="text-xs font-semibold tracking-wider text-[var(--text-muted)]">
               阅读导航
             </h3>
-            <ul className="grid grid-cols-2 gap-y-3 gap-x-4 text-sm text-[var(--text-secondary)]">
-              <li>
-                <Link to="/" className="hover:text-[var(--text-primary)] transition-colors">
-                  每日首页
-                </Link>
-              </li>
-              <li>
-                <Link to="/columns" className="hover:text-[var(--text-primary)] transition-colors">
-                  十二大栏目
-                </Link>
-              </li>
-              <li>
-                <Link to="/topics" className="hover:text-[var(--text-primary)] transition-colors">
-                  精选专题
-                </Link>
-              </li>
-              <li>
-                <Link to="/pet" className="hover:text-[var(--text-primary)] transition-colors">
-                  心光萌宠
-                </Link>
-              </li>
-              <li>
-                <Link to="/search" className="hover:text-[var(--text-primary)] transition-colors">
-                  全文检索
-                </Link>
-              </li>
-              <li>
-                <Link to="/checkin" className="hover:text-[var(--text-primary)] transition-colors">
-                  阅读打卡
-                </Link>
-              </li>
-              <li>
-                <Link to="/about" className="hover:text-[var(--text-primary)] transition-colors">
-                  关于心光日记
-                </Link>
-              </li>
+            <ul className="grid grid-cols-2 gap-y-1 gap-x-4 text-sm text-[var(--text-secondary)]">
+              {[
+                { to: '/', label: '每日首页' },
+                { to: '/columns', label: '十二大栏目' },
+                { to: '/topics', label: '精选专题' },
+                { to: '/pet', label: '心光萌宠' },
+                { to: '/search', label: '全文检索' },
+                { to: '/checkin', label: '阅读打卡' },
+                { to: '/about', label: '关于心光日记' },
+              ].map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    className="inline-flex items-center min-h-[38px] hover:text-[var(--text-primary)] transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -93,7 +73,7 @@ export function Footer() {
             <div className="pt-1">
               <Link
                 to="/admin"
-                className="text-xs text-[var(--text-muted)] underline underline-offset-4 hover:text-[var(--text-primary)] transition-colors"
+                className="inline-flex items-center min-h-[36px] text-xs text-[var(--text-muted)] underline underline-offset-4 hover:text-[var(--text-primary)] transition-colors"
               >
                 管理后台模块边界入口
               </Link>

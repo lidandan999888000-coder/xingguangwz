@@ -78,10 +78,10 @@ export function HomePage() {
         article={feed.morningBreakfast}
         extraMorningArticle={extraMorning}
       />
+      <HomePetCard />
       <DailyQuoteSection quote={quote} />
       <ColumnsDirectorySection columns={columns} />
       <FeaturedStoriesSection articles={feed.featuredStories} />
-      <HomePetCard />
       <LightMomentSection articles={feed.lightMoments} />
       <BedtimeReadingSection articles={feed.bedtimeReads} />
       <HomeTopicsSection topics={topics} />

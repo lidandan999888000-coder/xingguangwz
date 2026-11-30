@@ -1,6 +1,7 @@
 import { Check, Sparkles } from 'lucide-react';
 import React, { useState } from 'react';
 import { PetAvatar } from '../../components/pet/PetAvatar';
+import { UiButton, UiCard } from '../../components/ui';
 import { PetSpecies, PetSpeciesId } from '../../types';
 
 interface PetAdoptionViewProps {
@@ -31,7 +32,7 @@ export function PetAdoptionView({ speciesList, onAdopt }: PetAdoptionViewProps) 
 
   return (
     <div className="py-8 sm:py-12 space-y-8">
-      <header className="max-w-2xl">
+      <header className="max-w-2xl border-b border-[var(--border-hairline)] pb-6">
         <p className="text-xs font-medium text-[var(--accent-warm)]">
           心光萌宠 · 初次相遇
         </p>
@@ -53,7 +54,7 @@ export function PetAdoptionView({ speciesList, onAdopt }: PetAdoptionViewProps) 
               onClick={() => {
                 setSelectedId(species.id);
               }}
-              className={`card-editorial text-left rounded-2xl border p-5 transition-colors cursor-pointer flex flex-col justify-between ${
+              className={`card-editorial text-left rounded-2xl border p-5 sm:p-6 transition-colors cursor-pointer flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sage)] ${
                 isSelected
                   ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)]/55'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] hover:border-[var(--accent-sage)]/50'
@@ -61,15 +62,23 @@ export function PetAdoptionView({ speciesList, onAdopt }: PetAdoptionViewProps) 
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
-                  <PetAvatar
-                    imageUrl={species.imageUrl}
-                    name={species.name}
-                    stageLevel={1}
-                    accentHex={species.themeColorHex}
-                    size="md"
-                  />
+                  <div
+                    className="rounded-2xl p-1"
+                    style={{
+                      background: `radial-gradient(circle at 50% 45%, ${species.themeColorHex}22 0%, transparent 72%)`,
+                    }}
+                  >
+                    <PetAvatar
+                      speciesId={species.id}
+                      imageUrl={species.imageUrl}
+                      name={species.name}
+                      stageLevel={1}
+                      accentHex={species.themeColorHex}
+                      size="md"
+                    />
+                  </div>
                   {isSelected && (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
                       <Check className="w-4 h-4" aria-hidden="true" />
                       <span>已选定</span>
                     </span>
@@ -91,39 +100,34 @@ export function PetAdoptionView({ speciesList, onAdopt }: PetAdoptionViewProps) 
         })}
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="max-w-xl rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 p-6 space-y-4"
-      >
-        <div>
-          <label
-            htmlFor="pet-nickname-input"
-            className="block text-sm font-medium text-[var(--text-primary)]"
-          >
-            给「{selectedSpecies.name}」取个名字（可选）
-          </label>
-          <input
-            id="pet-nickname-input"
-            type="text"
-            maxLength={12}
-            value={nickname}
-            onChange={(e) => setNickname(e.target.value)}
-            placeholder={`默认叫作：${selectedSpecies.name}`}
-            className="mt-2 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-sage)] min-h-[44px]"
-          />
-        </div>
+      <UiCard tone="apricot" padding="md" radius="md" className="max-w-xl">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="pet-nickname-input"
+              className="block text-sm font-medium text-[var(--text-primary)]"
+            >
+              给「{selectedSpecies.name}」取个名字（可选）
+            </label>
+            <input
+              id="pet-nickname-input"
+              type="text"
+              maxLength={12}
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              placeholder={`默认叫作：${selectedSpecies.name}`}
+              className="mt-2 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-sage)] min-h-[44px]"
+            />
+          </div>
 
-        {errorMsg && <p className="text-xs text-[var(--status-error)]">{errorMsg}</p>}
+          {errorMsg && <p className="text-xs text-[var(--status-error)]">{errorMsg}</p>}
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent-sage)] px-6 py-3 text-sm font-medium text-white hover:bg-[var(--accent-sage-hover)] disabled:opacity-50 transition-colors cursor-pointer min-h-[46px]"
-        >
-          <Sparkles className="w-4 h-4" aria-hidden="true" />
-          <span>{submitting ? '正在迎接小家伙...' : `领养 ${selectedSpecies.name}`}</span>
-        </button>
-      </form>
+          <UiButton type="submit" disabled={submitting} size="lg">
+            <Sparkles className="w-4 h-4" aria-hidden="true" />
+            <span>{submitting ? '正在迎接小家伙...' : `领养 ${selectedSpecies.name}`}</span>
+          </UiButton>
+        </form>
+      </UiCard>
     </div>
   );
 }

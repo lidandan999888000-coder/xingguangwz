@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { UiCard, UiLinkButton } from '../components/ui';
 import { MOCK_DATA_NOTICE } from '../services/api';
 
 export function AboutPage() {
@@ -25,19 +25,14 @@ export function AboutPage() {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 p-6 space-y-2.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-        <p className="font-medium text-[var(--text-primary)]">当前版本架构状态（V1.0）</p>
+      <UiCard tone="soft" padding="md" radius="md" className="space-y-2.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+        <p className="font-medium text-[var(--text-primary)]">当前版本架构状态</p>
         <p>{MOCK_DATA_NOTICE}</p>
         <p>前端采用 React + TypeScript + Vite + Tailwind CSS + React Router 构建，所有数据请求已通过 services/api 接口层隔离。</p>
-      </div>
+      </UiCard>
 
       <div>
-        <Link
-          to="/"
-          className="inline-flex items-center rounded-xl bg-[var(--accent-sage)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-sage-hover)] transition-colors min-h-[44px]"
-        >
-          返回每日首页
-        </Link>
+        <UiLinkButton to="/" size="md">返回每日首页</UiLinkButton>
       </div>
     </div>
   );

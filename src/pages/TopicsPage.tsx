@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EditorialImage } from '../components/common/EditorialImage';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/StateFeedback';
+import { UiCard } from '../components/ui';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { columnService, dailyService } from '../services/api';
 
@@ -26,13 +27,13 @@ export function TopicsPage() {
     <div className="py-8 sm:py-12 space-y-10">
       <header className="border-b border-[var(--border-hairline)] pb-6">
         <p className="text-xs font-medium text-[var(--accent-warm)]">
-          策展专题 · V1.0 导览
+          编辑策划 · 专题辑录
         </p>
         <h1 className="mt-1.5 font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">
           精选专题合辑
         </h1>
         <p className="mt-2.5 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-          按生活季节与心境主题串联跨栏目的文章精选。完整专题订阅与个人收藏功能将在后续版本上线。
+          按生活季节与心境主题串联跨栏目的文章精选，每次翻开都是一本安静的小册子。
         </p>
       </header>
 
@@ -51,9 +52,12 @@ export function TopicsPage() {
               .filter(Boolean);
 
             return (
-              <article
+              <UiCard
                 key={topic.id}
-                className="card-editorial rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+                tone="elevated"
+                padding="none"
+                radius="lg"
+                className="overflow-hidden grid grid-cols-1 lg:grid-cols-12"
               >
                 {topic.coverImage && (
                   <div className="lg:col-span-5">
@@ -84,7 +88,7 @@ export function TopicsPage() {
                     </p>
 
                     {topic.curatorNote && (
-                      <p className="mt-3 rounded-xl bg-[var(--bg-surface)]/75 px-4 py-3 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                      <p className="mt-4 rounded-xl bg-[var(--bg-apricot-soft)]/70 px-4 py-3 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
                         卷首导语：{topic.curatorNote}
                       </p>
                     )}
@@ -97,7 +101,7 @@ export function TopicsPage() {
                             <Link
                               key={col.id}
                               to={`/columns/${col.slug}`}
-                              className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)]/70 px-2.5 py-1 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-sage)]/50 transition-colors"
+                              className="inline-flex items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 px-3 py-1.5 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-sage)]/50 transition-colors min-h-[34px]"
                             >
                               {col.name}
                             </Link>
@@ -110,14 +114,14 @@ export function TopicsPage() {
                   <div className="mt-6 pt-4 border-t border-[var(--border-hairline)]">
                     <Link
                       to={`/columns/${topic.columnSlugs[0]}`}
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4"
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4 min-h-[40px]"
                     >
                       <span>进入主栏目开始阅读</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
-              </article>
+              </UiCard>
             );
           })}
         </div>
