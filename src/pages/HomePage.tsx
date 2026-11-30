@@ -1,0 +1,82 @@
+import { useOutletContext } from 'react-router-dom';
+import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/StateFeedback';
+import { BedtimeReadingSection } from '../features/home/BedtimeReadingSection';
+import { ColumnsDirectorySection } from '../features/home/ColumnsDirectorySection';
+import { DailyQuoteSection } from '../features/home/DailyQuoteSection';
+import { FeaturedStoriesSection } from '../features/home/FeaturedStoriesSection';
+import { HomePetCard } from '../features/home/HomePetCard';
+import { LightMomentSection } from '../features/home/LightMomentSection';
+import { MorningBreakfastSection } from '../features/home/MorningBreakfastSection';
+import { RandomSurpriseBanner } from '../features/home/RandomSurpriseBanner';
+import { useAsyncData } from '../hooks/useAsyncData';
+import { MainLayoutOutletContext } from '../layouts/MainLayout';
+import { articleService, columnService, dailyService } from '../services/api';
+
+export function HomePage() {
+  const { openSurpriseModal } = useOutletContext<MainLayoutOutletContext>();
+
+  const homeQuery = useAsyncData(async () => {
+    const [feedRes, columnsRes, quoteRes] = await Promise.all([
+      articleService.getHomeFeed(),
+      columnService.getAllColumns(),
+      dailyService.getTodayQuote(),
+    ]);
+
+    return {
+      data: {
+        feed: feedRes.data,
+        columns: columnsRes.data,
+        quote: quoteRes.data,
+      },
+      isMock: true as const,
+      sourceLabel: feedRes.sourceLabel,
+      timestamp: feedRes.timestamp,
+    };
+  }, []);
+
+  if (homeQuery.status === 'loading') {
+    return (
+      <div className="space-y-10 py-6">
+        <LoadingSkeleton variant="hero" />
+        <LoadingSkeleton variant="cards" rows={3} />
+      </div>
+    );
+  }
+
+  if (homeQuery.status === 'error') {
+    return (
+      <div className="py-12">
+        <ErrorState
+          message={homeQuery.errorMessage ?? undefined}
+          onRetry={homeQuery.retry}
+        />
+      </div>
+    );
+  }
+
+  if (homeQuery.status === 'empty' || !homeQuery.data) {
+    return (
+      <div className="py-12">
+        <EmptyState
+          title="今日期刊正在整理中"
+          description="请稍后刷新页面，或前往十二大栏目浏览往期温暖故事。"
+        />
+      </div>
+    );
+  }
+
+  const { feed, columns, quote } = homeQuery.data;
+
+  return (
+    <div>
+      <MorningBreakfastSection article={feed.morningBreakfast} />
+      <DailyQuoteSection quote={quote} />
+      <HomePetCard />
+      <ColumnsDirectorySection columns={columns} />
+      <FeaturedStoriesSection articles={feed.featuredStories} />
+      <LightMomentSection articles={feed.lightMoments} />
+      <BedtimeReadingSection articles={feed.bedtimeReads} />
+      <RandomSurpriseBanner onOpenSurprise={openSurpriseModal} />
+    </div>
+  );
+}

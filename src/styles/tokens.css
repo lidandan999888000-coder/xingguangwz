@@ -1,0 +1,45 @@
+:root {
+  /* 60% 主画布：奶油白 */
+  --bg-canvas: #faf7f0;
+  /* 30% 结构面：米色与细腻边线 */
+  --bg-surface: #f2ede2;
+  --bg-surface-elevated: #fffdf8;
+  --border-hairline: #e4ddd0;
+  --border-subtle: rgba(36, 33, 29, 0.08);
+
+  /* 正文与层级文字 */
+  --text-primary: #24211d;
+  --text-secondary: #5e584f;
+  --text-muted: #847d72;
+
+  /* 10% 品牌核心强调：鼠尾草绿 */
+  --accent-sage: #5c7c63;
+  --accent-sage-hover: #4a6650;
+  --accent-sage-soft: #e9f0ea;
+  --accent-sage-ink: #354c3a;
+
+  /* 语义提示色（配文本标签使用） */
+  --status-warm: #a46b3e;
+  --status-error: #a3483f;
+}
+
+.dark {
+  /* 深色阅读模式：暖炭黑 + 深褐石 + 柔和奶油墨色 */
+  --bg-canvas: #171614;
+  --bg-surface: #211f1c;
+  --bg-surface-elevated: #282521;
+  --border-hairline: #36322c;
+  --border-subtle: rgba(234, 228, 218, 0.1);
+
+  --text-primary: #eae4da;
+  --text-secondary: #b9b1a4;
+  --text-muted: #8e867a;
+
+  --accent-sage: #86a88d;
+  --accent-sage-hover: #9ab9a0;
+  --accent-sage-soft: #263329;
+  --accent-sage-ink: #c7decb;
+
+  --status-warm: #d49a6a;
+  --status-error: #d87a71;
+}

@@ -1,0 +1,6 @@
+{
+  "name": "心光日记",
+  "description": "每天一点光，照亮平凡生活——面向中文读者的温暖治愈系现代杂志式原创阅读网站。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
