@@ -5,6 +5,7 @@ import { ColumnsDirectorySection } from '../features/home/ColumnsDirectorySectio
 import { DailyQuoteSection } from '../features/home/DailyQuoteSection';
 import { FeaturedStoriesSection } from '../features/home/FeaturedStoriesSection';
 import { HomePetCard } from '../features/home/HomePetCard';
+import { HomeTopicsSection } from '../features/home/HomeTopicsSection';
 import { LightMomentSection } from '../features/home/LightMomentSection';
 import { MorningBreakfastSection } from '../features/home/MorningBreakfastSection';
 import { RandomSurpriseBanner } from '../features/home/RandomSurpriseBanner';
@@ -16,10 +17,12 @@ export function HomePage() {
   const { openSurpriseModal } = useOutletContext<MainLayoutOutletContext>();
 
   const homeQuery = useAsyncData(async () => {
-    const [feedRes, columnsRes, quoteRes] = await Promise.all([
+    const [feedRes, columnsRes, quoteRes, topicsRes, aestheticsRes] = await Promise.all([
       articleService.getHomeFeed(),
       columnService.getAllColumns(),
       dailyService.getTodayQuote(),
+      dailyService.getTopics(),
+      articleService.getArticlesByColumn('life-aesthetics'),
     ]);
 
     return {
@@ -27,6 +30,8 @@ export function HomePage() {
         feed: feedRes.data,
         columns: columnsRes.data,
         quote: quoteRes.data,
+        topics: topicsRes.data,
+        extraMorning: aestheticsRes.data[0],
       },
       isMock: true as const,
       sourceLabel: feedRes.sourceLabel,
@@ -65,17 +70,21 @@ export function HomePage() {
     );
   }
 
-  const { feed, columns, quote } = homeQuery.data;
+  const { feed, columns, quote, topics, extraMorning } = homeQuery.data;
 
   return (
     <div>
-      <MorningBreakfastSection article={feed.morningBreakfast} />
+      <MorningBreakfastSection
+        article={feed.morningBreakfast}
+        extraMorningArticle={extraMorning}
+      />
       <DailyQuoteSection quote={quote} />
-      <HomePetCard />
       <ColumnsDirectorySection columns={columns} />
       <FeaturedStoriesSection articles={feed.featuredStories} />
+      <HomePetCard />
       <LightMomentSection articles={feed.lightMoments} />
       <BedtimeReadingSection articles={feed.bedtimeReads} />
+      <HomeTopicsSection topics={topics} />
       <RandomSurpriseBanner onOpenSurprise={openSurpriseModal} />
     </div>
   );

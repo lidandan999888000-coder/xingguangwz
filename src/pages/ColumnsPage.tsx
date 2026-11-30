@@ -26,7 +26,7 @@ export function ColumnsPage() {
           十二大内容栏目
         </h1>
         <p className="mt-2.5 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-          每一栏都有独立的情绪色温与生活视角，你可以在下方直接按栏目筛选，或点击进入专栏阅读。
+          每一栏都有自己的情绪色温与生活观察角度，你可以在下方按栏目筛选篇目，或点击卡片进入专栏频道。
         </p>
       </header>
 
@@ -36,7 +36,7 @@ export function ColumnsPage() {
           <ErrorState message={columnsQuery.errorMessage ?? undefined} onRetry={columnsQuery.retry} />
         )}
         {columnsQuery.status === 'success' && columnsQuery.data && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
             {columnsQuery.data.map((col, idx) => (
               <ColumnCard key={col.id} column={col} index={idx} />
             ))}
@@ -58,10 +58,10 @@ export function ColumnsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedSlug('all')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer min-h-[36px] whitespace-nowrap ${
+                className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer min-h-[38px] whitespace-nowrap border ${
                   selectedSlug === 'all'
-                    ? 'bg-[var(--accent-sage)] text-white'
-                    : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 全部栏目
@@ -71,10 +71,10 @@ export function ColumnsPage() {
                   key={col.id}
                   type="button"
                   onClick={() => setSelectedSlug(col.slug)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer min-h-[36px] whitespace-nowrap ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer min-h-[38px] whitespace-nowrap border ${
                     selectedSlug === col.slug
-                      ? 'bg-[var(--accent-sage)] text-white'
-                      : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {col.name}

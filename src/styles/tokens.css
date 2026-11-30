@@ -1,45 +1,59 @@
 :root {
-  /* 60% 主画布：奶油白 */
-  --bg-canvas: #faf7f0;
-  /* 30% 结构面：米色与细腻边线 */
-  --bg-surface: #f2ede2;
-  --bg-surface-elevated: #fffdf8;
-  --border-hairline: #e4ddd0;
-  --border-subtle: rgba(36, 33, 29, 0.08);
+  /* 60% 主画布：温暖奶油白 */
+  --bg-canvas: #F8F6F0;
+  /* 30% 结构面：辅助暖米色与卡片奶油白 */
+  --bg-surface: #EEE8DC;
+  --bg-surface-elevated: #FFFDF8;
+  --border-hairline: #E9E5DA;
+  --border-subtle: rgba(52, 59, 52, 0.08);
 
   /* 正文与层级文字 */
-  --text-primary: #24211d;
-  --text-secondary: #5e584f;
-  --text-muted: #847d72;
+  --text-primary: #343B34;
+  --text-secondary: #777B72;
+  --text-muted: #A2A398;
 
-  /* 10% 品牌核心强调：鼠尾草绿 */
-  --accent-sage: #5c7c63;
-  --accent-sage-hover: #4a6650;
-  --accent-sage-soft: #e9f0ea;
-  --accent-sage-ink: #354c3a;
+  /* 10% 品牌核心强调：鼠尾草绿与深森林绿 */
+  --accent-sage: #526B58;
+  --accent-sage-hover: #344A3B;
+  --accent-sage-soft: #DCE5D8;
+  --accent-sage-ink: #344A3B;
+
+  /* 温暖杂志点缀色 */
+  --accent-warm: #C69B72;
+  --accent-warm-soft: #F3EAE0;
 
   /* 语义提示色（配文本标签使用） */
-  --status-warm: #a46b3e;
-  --status-error: #a3483f;
+  --status-warm: #C69B72;
+  --status-error: #A3483F;
+
+  /* 克制的纸感阴影 */
+  --shadow-card: 0 1px 2px rgba(52, 59, 52, 0.04), 0 8px 24px -12px rgba(52, 59, 52, 0.08);
+  --shadow-card-hover: 0 2px 6px rgba(52, 59, 52, 0.06), 0 14px 32px -12px rgba(52, 59, 52, 0.12);
 }
 
 .dark {
-  /* 深色阅读模式：暖炭黑 + 深褐石 + 柔和奶油墨色 */
-  --bg-canvas: #171614;
-  --bg-surface: #211f1c;
-  --bg-surface-elevated: #282521;
-  --border-hairline: #36322c;
-  --border-subtle: rgba(234, 228, 218, 0.1);
+  /* 深色阅读模式：柔炭墨绿 + 温润暗石 + 低眩光奶油墨色 */
+  --bg-canvas: #181A17;
+  --bg-surface: #21241F;
+  --bg-surface-elevated: #282C26;
+  --border-hairline: #373C34;
+  --border-subtle: rgba(234, 231, 223, 0.1);
 
-  --text-primary: #eae4da;
-  --text-secondary: #b9b1a4;
-  --text-muted: #8e867a;
+  --text-primary: #EAE7DF;
+  --text-secondary: #B3B7AD;
+  --text-muted: #85897E;
 
-  --accent-sage: #86a88d;
-  --accent-sage-hover: #9ab9a0;
-  --accent-sage-soft: #263329;
-  --accent-sage-ink: #c7decb;
+  --accent-sage: #85A58C;
+  --accent-sage-hover: #9BB7A1;
+  --accent-sage-soft: #253328;
+  --accent-sage-ink: #C9DFCD;
 
-  --status-warm: #d49a6a;
-  --status-error: #d87a71;
+  --accent-warm: #D3A982;
+  --accent-warm-soft: #312921;
+
+  --status-warm: #D3A982;
+  --status-error: #D87A71;
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28), 0 10px 26px -14px rgba(0, 0, 0, 0.42);
+  --shadow-card-hover: 0 4px 10px rgba(0, 0, 0, 0.34), 0 16px 32px -12px rgba(0, 0, 0, 0.5);
 }

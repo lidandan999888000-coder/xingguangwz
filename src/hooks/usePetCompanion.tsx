@@ -14,6 +14,7 @@ interface PetContextValue {
   refresh: () => Promise<void>;
   adoptPet: (speciesId: PetSpeciesId, nickname: string) => Promise<PetActionFeedback>;
   petCompanion: () => Promise<PetActionFeedback>;
+  accompanyPet: () => Promise<PetActionFeedback>;
   playWithPet: (toyItemId?: string) => Promise<PetActionFeedback>;
   feedPet: (foodItemId: string) => Promise<PetActionFeedback>;
   redeemItem: (itemId: string) => Promise<PetActionFeedback>;
@@ -68,6 +69,11 @@ export function PetProvider({ children }: { children: React.ReactNode }) {
     [wrapMutation]
   );
 
+  const accompanyPet = useCallback(
+    () => wrapMutation(() => petService.accompanyPet()),
+    [wrapMutation]
+  );
+
   const playWithPet = useCallback(
     (toyItemId?: string) => wrapMutation(() => petService.playWithPet(toyItemId)),
     [wrapMutation]
@@ -118,6 +124,7 @@ export function PetProvider({ children }: { children: React.ReactNode }) {
         refresh,
         adoptPet,
         petCompanion,
+        accompanyPet,
         playWithPet,
         feedPet,
         redeemItem,

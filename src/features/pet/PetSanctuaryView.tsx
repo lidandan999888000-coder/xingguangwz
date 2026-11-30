@@ -2,6 +2,7 @@ import {
   Cookie,
   Gamepad2,
   HandHeart,
+  HeartHandshake,
   RotateCcw,
   ShieldCheck,
   Sparkles,
@@ -25,6 +26,7 @@ type SanctuaryTab = 'tasks' | 'logs' | 'pokedex' | 'decor';
 interface PetSanctuaryViewProps {
   dashboard: PetDashboardState;
   onPet: () => Promise<PetActionFeedback>;
+  onAccompany: () => Promise<PetActionFeedback>;
   onPlay: (toyId?: string) => Promise<PetActionFeedback>;
   onFeed: (foodId: string) => Promise<PetActionFeedback>;
   onRedeem: (itemId: string) => Promise<PetActionFeedback>;
@@ -36,6 +38,7 @@ interface PetSanctuaryViewProps {
 export function PetSanctuaryView({
   dashboard,
   onPet,
+  onAccompany,
   onPlay,
   onFeed,
   onRedeem,
@@ -46,6 +49,7 @@ export function PetSanctuaryView({
   const [activeTab, setActiveTab] = useState<SanctuaryTab>('tasks');
   const [showFeedDrawer, setShowFeedDrawer] = useState(false);
   const [reaction, setReaction] = useState<PetInteractionType | null>(null);
+  const [reactionTick, setReactionTick] = useState(0);
   const [feedbackBanner, setFeedbackBanner] = useState<string | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -84,7 +88,8 @@ export function PetSanctuaryView({
 
   const triggerReaction = (type: PetInteractionType) => {
     setReaction(type);
-    window.setTimeout(() => setReaction(null), 500);
+    setReactionTick((c) => c + 1);
+    window.setTimeout(() => setReaction(null), 780);
   };
 
   const runAction = async (
@@ -113,7 +118,7 @@ export function PetSanctuaryView({
       {/* 顶部标题与核心资源简报 */}
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
         <div>
-          <p className="text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
+          <p className="text-xs font-medium text-[var(--accent-warm)]">
             心光萌宠 · 陪伴养成小屋
           </p>
           <h1 className="mt-1 font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]">
@@ -140,18 +145,28 @@ export function PetSanctuaryView({
         {/* 左侧/顶部：宠物主视觉、状态条与日常互动 */}
         <section
           aria-label="萌宠主视觉与互动区"
-          className="lg:col-span-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-6 space-y-6"
+          className="lg:col-span-5 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] card-editorial p-6 sm:p-7 space-y-6"
         >
-          <div className="flex flex-col items-center text-center">
-            <PetAvatar
-              imageUrl={species.imageUrl}
-              name={pet.nickname}
-              stageLevel={pet.currentStage}
-              accentHex={species.themeColorHex}
-              equippedDecorId={pet.equippedDecorId}
-              reaction={reaction}
-              size="lg"
-            />
+          <div className="flex flex-col items-center text-center pt-1">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void runAction(onPet, 'pet')}
+              aria-label={`轻触抚摸 ${pet.nickname}`}
+              title="轻触萌宠即可摸摸它"
+              className="group cursor-pointer rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sage)] disabled:cursor-default"
+            >
+              <PetAvatar
+                imageUrl={species.imageUrl}
+                name={pet.nickname}
+                stageLevel={pet.currentStage}
+                accentHex={species.themeColorHex}
+                equippedDecorId={pet.equippedDecorId}
+                reaction={reaction}
+                reactionTick={reactionTick}
+                size="lg"
+              />
+            </button>
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-[var(--text-muted)] tabular-nums">
               <span className="font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
@@ -167,7 +182,7 @@ export function PetSanctuaryView({
               {pet.nickname} · {pet.title}
             </h2>
 
-            <p className="mt-2 rounded-xl bg-[var(--bg-surface)] px-4 py-2.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed max-w-sm">
+            <p className="mt-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 px-4 py-2.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed max-w-sm">
               {feedbackBanner ?? species.greetings[pet.level % species.greetings.length]}
             </p>
             {errorBanner && (
@@ -176,7 +191,7 @@ export function PetSanctuaryView({
           </div>
 
           {/* 成长经验进度条 */}
-          <div className="space-y-2 pt-2 border-t border-[var(--border-hairline)]">
+          <div className="space-y-2 pt-3 border-t border-[var(--border-hairline)]">
             <div className="flex items-center justify-between text-xs tabular-nums">
               <span className="font-medium text-[var(--text-primary)]">成长经验</span>
               <span className="text-[var(--text-muted)]">
@@ -200,19 +215,19 @@ export function PetSanctuaryView({
 
           {/* 饥饿、快乐、亲密度状态 */}
           <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/70 px-3 py-2.5">
               <p className="text-[11px] text-[var(--text-muted)]">饱腹度</p>
               <p className="mt-0.5 text-base font-semibold text-[var(--text-primary)] tabular-nums">
                 {pet.attributes.hunger}
               </p>
             </div>
-            <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/70 px-3 py-2.5">
               <p className="text-[11px] text-[var(--text-muted)]">快乐值</p>
               <p className="mt-0.5 text-base font-semibold text-[var(--text-primary)] tabular-nums">
                 {pet.attributes.mood}
               </p>
             </div>
-            <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/70 px-3 py-2.5">
               <p className="text-[11px] text-[var(--text-muted)]">亲密度</p>
               <p className="mt-0.5 text-base font-semibold text-[var(--text-primary)] tabular-nums">
                 {pet.attributes.intimacy}
@@ -220,16 +235,16 @@ export function PetSanctuaryView({
             </div>
           </div>
 
-          {/* 喂食、抚摸、玩耍三大互动按钮 */}
-          <div className="grid grid-cols-3 gap-3">
+          {/* 喂食、抚摸、陪伴、玩耍四大互动按钮 */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <button
               type="button"
               disabled={busy}
               onClick={() => setShowFeedDrawer((prev) => !prev)}
-              className={`flex flex-col items-center justify-center gap-1 rounded-xl border px-3 py-3 text-xs font-medium transition-colors cursor-pointer min-h-[60px] ${
+              className={`flex flex-col items-center justify-center gap-1 rounded-xl border px-2.5 py-3 text-xs font-medium transition-colors cursor-pointer min-h-[64px] ${
                 showFeedDrawer
                   ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-sage)]/60'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 text-[var(--text-primary)] hover:border-[var(--accent-sage)]/60'
               }`}
             >
               <Cookie className="w-4 h-4 text-[var(--accent-sage)]" aria-hidden="true" />
@@ -243,7 +258,7 @@ export function PetSanctuaryView({
               type="button"
               disabled={busy}
               onClick={() => void runAction(onPet, 'pet')}
-              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-sage)]/60 disabled:opacity-50 transition-colors cursor-pointer min-h-[60px]"
+              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 px-2.5 py-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-sage)]/60 disabled:opacity-50 transition-colors cursor-pointer min-h-[64px]"
             >
               <HandHeart className="w-4 h-4 text-[var(--accent-sage)]" aria-hidden="true" />
               <span>抚摸</span>
@@ -255,8 +270,21 @@ export function PetSanctuaryView({
             <button
               type="button"
               disabled={busy}
+              onClick={() => void runAction(onAccompany, 'accompany')}
+              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 px-2.5 py-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-sage)]/60 disabled:opacity-50 transition-colors cursor-pointer min-h-[64px]"
+            >
+              <HeartHandshake className="w-4 h-4 text-[var(--accent-sage)]" aria-hidden="true" />
+              <span>陪伴</span>
+              <span className="text-[10px] text-[var(--text-muted)] tabular-nums">
+                经验 {dashboard.quota.accompanyExpCount}/{dashboard.quota.accompanyExpLimit}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              disabled={busy}
               onClick={() => void runAction(() => onPlay(availableToy?.id), 'play')}
-              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-sage)]/60 disabled:opacity-50 transition-colors cursor-pointer min-h-[60px]"
+              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 px-2.5 py-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-sage)]/60 disabled:opacity-50 transition-colors cursor-pointer min-h-[64px]"
             >
               <Gamepad2 className="w-4 h-4 text-[var(--accent-sage)]" aria-hidden="true" />
               <span>玩耍</span>
@@ -268,7 +296,7 @@ export function PetSanctuaryView({
 
           {/* 展开式喂食茶点背包 */}
           {showFeedDrawer && (
-            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 space-y-3">
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 p-4 space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-[var(--text-primary)]">选择背包茶点喂食</span>
                 <button
@@ -286,7 +314,7 @@ export function PetSanctuaryView({
                   return (
                     <div
                       key={food.id}
-                      className="flex items-center justify-between gap-3 rounded-lg bg-[var(--bg-surface-elevated)] px-3 py-2.5 text-xs"
+                      className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-3 py-2.5 text-xs"
                     >
                       <div>
                         <p className="font-medium text-[var(--text-primary)]">
@@ -374,9 +402,9 @@ export function PetSanctuaryView({
           )}
 
           {/* 原型阶段说明与重选测试入口 */}
-          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/70 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[var(--text-muted)]">
+          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[var(--text-muted)]">
             <div className="flex items-start gap-2">
-              <Sparkles className="w-4 h-4 text-[var(--accent-sage)] shrink-0 mt-0.5" aria-hidden="true" />
+              <Sparkles className="w-4 h-4 text-[var(--accent-warm)] shrink-0 mt-0.5" aria-hidden="true" />
               <span>{MOCK_PET_NOTICE}</span>
             </div>
             <button

@@ -1,7 +1,7 @@
 import { ArrowRight, HeartHandshake } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { usePetCompanion } from '../../hooks/usePetCompanion';
 import { PetAvatar } from '../../components/pet/PetAvatar';
+import { usePetCompanion } from '../../hooks/usePetCompanion';
 
 export function HomePetCard() {
   const { dashboard, loading } = usePetCompanion();
@@ -14,8 +14,8 @@ export function HomePetCard() {
 
   if (!pet) {
     return (
-      <section aria-labelledby="home-pet-invite-heading" className="py-4">
-        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+      <section aria-labelledby="home-pet-invite-heading" className="py-8">
+        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] card-editorial p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl border border-[var(--border-hairline)] bg-[var(--accent-sage-soft)] flex items-center justify-center text-[var(--accent-sage)] shrink-0">
               <HeartHandshake className="w-6 h-6" strokeWidth={1.6} aria-hidden="true" />
@@ -26,7 +26,7 @@ export function HomePetCard() {
                   心光萌宠
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>免费陪伴养成</span>
+                <span>温暖陪伴阅读</span>
               </div>
               <h2
                 id="home-pet-invite-heading"
@@ -34,7 +34,7 @@ export function HomePetCard() {
               >
                 领养一只陪你每天读书的小伙伴
               </h2>
-              <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
+              <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
                 暖心小狐狸、云朵兔兔、团团熊猫等 6 位伙伴等你挑选，阅读和打卡就能伴它成长。
               </p>
             </div>
@@ -58,9 +58,9 @@ export function HomePetCard() {
   const greeting = species.greetings[0];
 
   return (
-    <section aria-labelledby="home-pet-status-heading" className="py-4">
-      <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-        <div className="flex items-center gap-4">
+    <section aria-labelledby="home-pet-status-heading" className="py-8">
+      <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] card-editorial p-5 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div className="flex items-center gap-4 min-w-0">
           <PetAvatar
             imageUrl={species.imageUrl}
             name={pet.nickname}
@@ -73,7 +73,7 @@ export function HomePetCard() {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)] tabular-nums">
               <span className="font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
-                {species.name}
+                心光萌宠 · {species.name}
               </span>
               <span aria-hidden="true">·</span>
               <span>{stage.stageName} Lv.{pet.level}</span>
@@ -85,7 +85,7 @@ export function HomePetCard() {
 
             <h2
               id="home-pet-status-heading"
-              className="mt-1 font-editorial text-lg font-semibold text-[var(--text-primary)] truncate"
+              className="mt-1 font-editorial text-lg sm:text-xl font-semibold text-[var(--text-primary)] truncate"
             >
               {pet.nickname} · {pet.title}
             </h2>
@@ -99,13 +99,13 @@ export function HomePetCard() {
         <div className="flex items-center gap-3 shrink-0">
           <Link
             to="/checkin"
-            className="inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors whitespace-nowrap min-h-[44px]"
+            className="inline-flex items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-sage)]/50 transition-colors whitespace-nowrap min-h-[44px]"
           >
             每日打卡
           </Link>
           <Link
             to="/pet"
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-sage)] px-4 py-2 text-xs sm:text-sm font-medium text-white hover:bg-[var(--accent-sage-hover)] transition-colors whitespace-nowrap min-h-[44px]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-sage)] px-4 py-2 text-xs sm:text-sm font-medium text-white hover:bg-[var(--accent-sage-hover)] transition-colors whitespace-nowrap min-h-[44px]"
           >
             <span>去陪陪它</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />

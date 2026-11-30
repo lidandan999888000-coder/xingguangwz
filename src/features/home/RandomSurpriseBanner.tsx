@@ -6,8 +6,8 @@ interface RandomSurpriseBannerProps {
 
 export function RandomSurpriseBanner({ onOpenSurprise }: RandomSurpriseBannerProps) {
   return (
-    <section aria-labelledby="random-surprise-heading" className="py-8">
-      <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--accent-sage-soft)] px-6 sm:px-10 py-8 sm:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+    <section aria-labelledby="random-surprise-heading" className="py-8 sm:py-10">
+      <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--accent-sage-soft)]/85 px-6 sm:px-10 py-8 sm:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div className="max-w-xl">
           <p className="text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
             随机惊喜入口

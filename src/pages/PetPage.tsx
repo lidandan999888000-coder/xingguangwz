@@ -11,6 +11,7 @@ export function PetPage() {
     refresh,
     adoptPet,
     petCompanion,
+    accompanyPet,
     playWithPet,
     feedPet,
     redeemItem,
@@ -50,6 +51,7 @@ export function PetPage() {
     <PetSanctuaryView
       dashboard={dashboard}
       onPet={petCompanion}
+      onAccompany={accompanyPet}
       onPlay={playWithPet}
       onFeed={feedPet}
       onRedeem={redeemItem}

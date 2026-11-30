@@ -1,6 +1,7 @@
 import { Fan, Flower2, Heart, Lamp, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { PetInteractionType, PetStageLevel } from '../../types';
+import { PetReactionOverlay } from './PetReactionOverlay';
 
 interface PetAvatarProps {
   imageUrl: string;
@@ -9,8 +10,17 @@ interface PetAvatarProps {
   accentHex: string;
   equippedDecorId?: string | null;
   reaction?: PetInteractionType | null;
+  reactionTick?: number;
   size?: 'sm' | 'md' | 'lg';
 }
+
+const STAGE_LABEL: Record<PetStageLevel, string> = {
+  1: '幼崽期',
+  2: '幼年期',
+  3: '少年期',
+  4: '成年期',
+  5: '觉醒期',
+};
 
 function renderDecorBadge(decorId?: string | null) {
   switch (decorId) {
@@ -34,6 +44,7 @@ export function PetAvatar({
   accentHex,
   equippedDecorId,
   reaction,
+  reactionTick = 0,
   size = 'lg',
 }: PetAvatarProps) {
   const [imgError, setImgError] = useState(false);
@@ -46,24 +57,27 @@ export function PetAvatar({
       ? 'w-28 h-28 rounded-2xl'
       : 'w-44 h-44 sm:w-52 sm:h-52 rounded-3xl';
 
-  const reactionTransform =
+  const reactionAnimationClass =
     reaction === 'pet'
-      ? 'scale-[1.04] -translate-y-1'
-      : reaction === 'play'
-      ? 'scale-[1.05] rotate-2'
+      ? 'pet-react-pet'
       : reaction === 'feed'
-      ? 'scale-[1.03]'
-      : 'scale-100';
+      ? 'pet-react-feed'
+      : reaction === 'accompany'
+      ? 'pet-react-accompany'
+      : reaction === 'play'
+      ? 'pet-react-play'
+      : 'pet-organic-breathe';
 
   return (
     <div className="relative inline-flex items-center justify-center">
       <div
-        className={`relative overflow-hidden border border-[var(--border-hairline)] bg-[#FAF7F0] transition-transform duration-200 ease-out ${sizeClasses} ${reactionTransform}`}
+        key={reaction ? `react-${reaction}-${reactionTick}` : 'idle'}
+        className={`relative overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] ${sizeClasses} ${reactionAnimationClass}`}
         style={{
           boxShadow:
-            stageLevel >= 4
-              ? `0 0 0 2px ${accentHex}40`
-              : undefined,
+            stageLevel >= 3
+              ? `0 0 0 ${stageLevel >= 5 ? 3 : 2}px ${accentHex}45, var(--shadow-card)`
+              : 'var(--shadow-card)',
         }}
       >
         {!imgError ? (
@@ -85,10 +99,22 @@ export function PetAvatar({
         )}
       </div>
 
+      <PetReactionOverlay
+        reaction={reaction ?? null}
+        reactionTick={reactionTick}
+        accentHex={accentHex}
+      />
+
+      {size === 'lg' && (
+        <span className="absolute -top-2.5 left-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] shadow-xs">
+          {STAGE_LABEL[stageLevel]}
+        </span>
+      )}
+
       {decor && size !== 'sm' && (
         <div
           title={`已佩戴：${decor.label}`}
-          className="absolute -bottom-2 right-2 inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] shadow-xs"
+          className="absolute -bottom-2 right-2 inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] shadow-xs"
         >
           <decor.Icon className="w-3 h-3" style={{ color: accentHex }} aria-hidden="true" />
           <span>{decor.label}</span>

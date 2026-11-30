@@ -14,11 +14,12 @@ export function EditorialImage({
   src,
   alt,
   titleFallback,
-  accentHex = '#5C7C63',
+  accentHex = '#526B58',
   className = '',
   aspectClassName = 'aspect-[4/3]',
 }: EditorialImageProps) {
   const [hasError, setHasError] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   if (!src || hasError) {
     return (
@@ -27,7 +28,7 @@ export function EditorialImage({
         aria-label={alt}
         className={`relative overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-hairline)] flex flex-col items-center justify-center p-6 text-center select-none ${aspectClassName} ${className}`}
         style={{
-          backgroundImage: `radial-gradient(circle at 20% 20%, ${accentHex}1A, transparent 60%)`,
+          backgroundImage: `radial-gradient(circle at 22% 22%, ${accentHex}1F, transparent 62%)`,
         }}
       >
         <BookOpen
@@ -53,8 +54,11 @@ export function EditorialImage({
         alt={alt}
         referrerPolicy="no-referrer"
         loading="lazy"
+        onLoad={() => setLoaded(true)}
         onError={() => setHasError(true)}
-        className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+        className={`w-full h-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.025] ${
+          loaded ? 'opacity-100' : 'opacity-85'
+        }`}
       />
     </div>
   );

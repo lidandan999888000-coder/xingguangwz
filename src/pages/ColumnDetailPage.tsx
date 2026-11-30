@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { ArticleCard } from '../components/cards/ArticleCard';
+import { EditorialImage } from '../components/common/EditorialImage';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/StateFeedback';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { useTheme } from '../hooks/useTheme';
@@ -82,26 +83,45 @@ export function ColumnDetailPage() {
         </Link>
 
         <header
-          className="mt-4 rounded-2xl border border-[var(--border-hairline)] p-6 sm:p-10"
+          className="mt-4 rounded-3xl border border-[var(--border-hairline)] overflow-hidden card-editorial"
           style={{ backgroundColor: softBg }}
         >
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium tabular-nums" style={{ color: accent }}>
-            <span>专栏频道</span>
-            <span aria-hidden="true">·</span>
-            <span>{column.englishLabel}</span>
-            <span aria-hidden="true">·</span>
-            <span>{column.articleCount} 篇收录</span>
-          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+              <div
+                className="flex flex-wrap items-center gap-2 text-xs font-medium tabular-nums"
+                style={{ color: accent }}
+              >
+                <span>专栏频道</span>
+                <span aria-hidden="true">·</span>
+                <span>{column.englishLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span>{column.articleCount} 篇收录</span>
+              </div>
 
-          <h1 className="mt-2 font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">
-            {column.name}
-          </h1>
-          <p className="mt-2 font-editorial text-base sm:text-lg text-[var(--text-secondary)]">
-            {column.subtitle}
-          </p>
-          <p className="mt-3 text-sm text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-            {column.description}
-          </p>
+              <h1 className="mt-3 font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">
+                {column.name}
+              </h1>
+              <p className="mt-2.5 font-editorial text-base sm:text-lg text-[var(--text-secondary)]">
+                {column.subtitle}
+              </p>
+              <p className="mt-3.5 text-sm text-[var(--text-secondary)] leading-[1.8] max-w-xl">
+                {column.description}
+              </p>
+            </div>
+
+            {column.coverImage && (
+              <div className="lg:col-span-5">
+                <EditorialImage
+                  src={column.coverImage}
+                  alt={column.coverAlt ?? column.name}
+                  titleFallback={column.name}
+                  accentHex={accent}
+                  aspectClassName="aspect-[16/10] lg:aspect-auto lg:h-full min-h-[200px]"
+                />
+              </div>
+            )}
+          </div>
         </header>
       </div>
 

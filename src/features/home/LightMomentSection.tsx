@@ -14,11 +14,11 @@ export function LightMomentSection({ articles }: LightMomentSectionProps) {
   const [leadArticle, ...otherArticles] = articles;
 
   return (
-    <section aria-labelledby="light-moment-heading" className="py-10 border-t border-[var(--border-hairline)]">
-      <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/70 p-5 sm:p-8">
+    <section aria-labelledby="light-moment-heading" className="py-10 sm:py-12 border-t border-[var(--border-hairline)]">
+      <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 p-5 sm:p-8">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
           <div>
-            <p className="text-xs font-medium text-[var(--status-warm)]">
+            <p className="text-xs font-medium text-[var(--accent-warm)]">
               片刻喘息
             </p>
             <h2
@@ -34,7 +34,7 @@ export function LightMomentSection({ articles }: LightMomentSectionProps) {
 
           <Link
             to="/columns/light-moment"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline-offset-4 hover:underline whitespace-nowrap shrink-0 min-h-[40px]"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] underline-offset-4 hover:underline whitespace-nowrap shrink-0 min-h-[40px]"
           >
             <span>进入轻松一刻</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -44,7 +44,7 @@ export function LightMomentSection({ articles }: LightMomentSectionProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           <Link
             to={`/articles/${leadArticle.id}`}
-            className="group lg:col-span-7 flex flex-col sm:flex-row rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] overflow-hidden transition-colors hover:border-[var(--accent-sage)]/55"
+            className="group card-editorial lg:col-span-7 flex flex-col sm:flex-row rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] overflow-hidden hover:border-[var(--accent-sage)]/55"
           >
             <div className="sm:w-1/2 shrink-0">
               <EditorialImage
@@ -57,7 +57,9 @@ export function LightMomentSection({ articles }: LightMomentSectionProps) {
             <div className="p-5 sm:p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] tabular-nums">
-                  <span>{leadArticle.columnName}</span>
+                  <span className="font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
+                    {leadArticle.columnName}
+                  </span>
                   <span aria-hidden="true">·</span>
                   <span>{formatReadMinutes(leadArticle.readMinutes)}</span>
                 </div>
@@ -69,7 +71,7 @@ export function LightMomentSection({ articles }: LightMomentSectionProps) {
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-[var(--border-hairline)] text-xs text-[var(--text-muted)]">
-                作者：{leadArticle.author}
+                文 / {leadArticle.author}
               </div>
             </div>
           </Link>

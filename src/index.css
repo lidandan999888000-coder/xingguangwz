@@ -6,26 +6,241 @@
   html {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     min-height: 100vh;
-    transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    overflow-x: clip;
+    transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .dark body {
-    letter-spacing: 0.01em;
+    letter-spacing: 0.012em;
   }
 
   h1, h2, h3, .font-editorial {
     font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
     text-wrap: balance;
+  }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 有机挤压拉伸呼吸（以底部为重心，像真正的小动物轻轻起伏） */
+@keyframes petOrganicBreathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
+  }
+  45% {
+    transform: translate3d(0, -2px, 0) scaleX(0.985) scaleY(1.028);
+  }
+  75% {
+    transform: translate3d(0, 0.5px, 0) scaleX(1.014) scaleY(0.986);
+  }
+}
+
+/* 偶尔灵动歪头轻跳（隔几秒轻轻雀跃一下，不机械晃动） */
+@keyframes petOrganicPerk {
+  0%, 80%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  84% {
+    transform: translate3d(0, -4px, 0) rotate(-3.5deg);
+  }
+  88% {
+    transform: translate3d(0, 0, 0) rotate(2.5deg);
+  }
+  92% {
+    transform: translate3d(0, -2.5px, 0) rotate(-1.5deg);
+  }
+  96% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+/* 互动 1：摸摸 — 开心蹭手心 + 轻柔揉捏弹跳 */
+@keyframes petReactPet {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg);
+  }
+  18% {
+    transform: translate3d(0, 2px, 0) scale(1.08, 0.91) rotate(-3deg);
+  }
+  42% {
+    transform: translate3d(0, -8px, 0) scale(0.95, 1.07) rotate(4deg);
+  }
+  65% {
+    transform: translate3d(0, -3px, 0) scale(1.04, 0.96) rotate(-4deg);
+  }
+  84% {
+    transform: translate3d(0, -1px, 0) scale(0.99, 1.02) rotate(2deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg);
+  }
+}
+
+/* 互动 2：喂食 — 开心咀嚼三连小跳 */
+@keyframes petReactFeed {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+  15% {
+    transform: translate3d(0, 2px, 0) scale(1.07, 0.92);
+  }
+  30% {
+    transform: translate3d(0, -5px, 0) scale(0.97, 1.05);
+  }
+  48% {
+    transform: translate3d(0, 1.5px, 0) scale(1.06, 0.93);
+  }
+  65% {
+    transform: translate3d(0, -4px, 0) scale(0.98, 1.04);
+  }
+  82% {
+    transform: translate3d(0, 1px, 0) scale(1.03, 0.97);
+  }
+}
+
+/* 互动 3：陪伴 — 温柔靠拢依偎摇曳 */
+@keyframes petReactAccompany {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  25% {
+    transform: translate3d(-2.5px, -2px, 0) rotate(-4.5deg) scale(1.03, 0.98);
+  }
+  58% {
+    transform: translate3d(2.5px, -3px, 0) rotate(4deg) scale(1.02, 1.01);
+  }
+  82% {
+    transform: translate3d(-1px, -1px, 0) rotate(-1.5deg) scale(1.01);
+  }
+}
+
+/* 互动 4：玩耍 — 雀跃连跳翻滚 */
+@keyframes petReactPlay {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg);
+  }
+  14% {
+    transform: translate3d(0, 3px, 0) scale(1.1, 0.89) rotate(0deg);
+  }
+  34% {
+    transform: translate3d(0, -12px, 0) scale(0.94, 1.08) rotate(-8deg);
+  }
+  54% {
+    transform: translate3d(0, 2px, 0) scale(1.08, 0.91) rotate(3deg);
+  }
+  72% {
+    transform: translate3d(0, -7px, 0) scale(0.97, 1.04) rotate(7deg);
+  }
+  88% {
+    transform: translate3d(0, 1px, 0) scale(1.03, 0.97) rotate(-2deg);
+  }
+}
+
+/* 互动光晕扩散 */
+@keyframes petHaloPulse {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.38);
+  }
+}
+
+/* 互动粒子三向飘散 */
+@keyframes petParticleLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+    transform: translate3d(-8px, -10px, 0) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-16px, -30px, 0) scale(0.75) rotate(-14deg);
+  }
+}
+
+@keyframes petParticleCenter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.55);
+  }
+  22% {
+    opacity: 1;
+    transform: translate3d(0, -14px, 0) scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(2px, -38px, 0) scale(0.8);
+  }
+}
+
+@keyframes petParticleRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.5);
+  }
+  28% {
+    opacity: 1;
+    transform: translate3d(9px, -11px, 0) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(17px, -29px, 0) scale(0.75) rotate(14deg);
+  }
+}
+
+@keyframes petPanelReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes petFloatNote {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.92);
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -9px, 0) scale(0.96);
   }
 }
 
@@ -39,7 +254,77 @@
   }
 
   .reading-measure {
-    max-width: 68ch;
+    max-width: 740px;
+  }
+
+  .card-editorial {
+    box-shadow: var(--shadow-card);
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 180ms ease;
+  }
+
+  .card-editorial:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .page-transition-enter {
+    animation: pageEnter 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .pet-organic-breathe {
+    transform-origin: center bottom;
+    animation: petOrganicBreathe 3.8s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .pet-organic-perk {
+    transform-origin: center bottom;
+    animation: petOrganicPerk 6.2s ease-in-out infinite;
+  }
+
+  .pet-react-pet {
+    transform-origin: center bottom;
+    animation: petReactPet 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .pet-react-feed {
+    transform-origin: center bottom;
+    animation: petReactFeed 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .pet-react-accompany {
+    transform-origin: center bottom;
+    animation: petReactAccompany 780ms ease-in-out both;
+  }
+
+  .pet-react-play {
+    transform-origin: center bottom;
+    animation: petReactPlay 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .pet-halo-pulse {
+    animation: petHaloPulse 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .pet-particle-left {
+    animation: petParticleLeft 780ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .pet-particle-center {
+    animation: petParticleCenter 820ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+  }
+
+  .pet-particle-right {
+    animation: petParticleRight 780ms cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+  }
+
+  .pet-panel-enter {
+    animation: petPanelReveal 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .pet-float-note {
+    animation: petFloatNote 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 
@@ -49,5 +334,22 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .page-transition-enter,
+  .pet-organic-breathe,
+  .pet-organic-perk,
+  .pet-react-pet,
+  .pet-react-feed,
+  .pet-react-accompany,
+  .pet-react-play,
+  .pet-halo-pulse,
+  .pet-particle-left,
+  .pet-particle-center,
+  .pet-particle-right,
+  .pet-panel-enter,
+  .pet-float-note {
+    animation: none !important;
+    transform: none !important;
   }
 }

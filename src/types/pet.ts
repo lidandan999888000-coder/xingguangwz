@@ -10,7 +10,7 @@ export type PetStageLevel = 1 | 2 | 3 | 4 | 5;
 
 export type PetStageName = '幼崽' | '幼年' | '少年' | '成年' | '觉醒';
 
-export type PetInteractionType = 'feed' | 'pet' | 'play';
+export type PetInteractionType = 'feed' | 'pet' | 'play' | 'accompany';
 
 export type PetItemCategory = 'food' | 'toy' | 'decor';
 
@@ -104,6 +104,8 @@ export interface PetDailyQuota {
   petExpLimit: number;
   playExpCount: number;
   playExpLimit: number;
+  accompanyExpCount: number;
+  accompanyExpLimit: number;
   readRewardCount: number;
   readRewardLimit: number;
   rewardedArticleIds: string[];

@@ -8,12 +8,15 @@ interface FeaturedStoriesSectionProps {
 }
 
 export function FeaturedStoriesSection({ articles }: FeaturedStoriesSectionProps) {
-  const leadPair = articles.slice(0, 2);
-  const secondaryList = articles.slice(2);
+  if (articles.length === 0) return null;
+
+  const [leadStory, ...restStories] = articles;
+  const gridStories = restStories.slice(0, 3);
+  const compactStories = restStories.slice(3);
 
   return (
-    <section aria-labelledby="featured-stories-heading" className="py-10 border-t border-[var(--border-hairline)]">
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <section aria-labelledby="featured-stories-heading" className="py-10 sm:py-12 border-t border-[var(--border-hairline)]">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
         <div>
           <p className="text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
             编辑部选读
@@ -38,15 +41,22 @@ export function FeaturedStoriesSection({ articles }: FeaturedStoriesSectionProps
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {leadPair.map((article) => (
-          <ArticleCard key={article.id} article={article} variant="standard" />
-        ))}
-      </div>
+      {/* 非对称杂志主推大图卡 */}
+      <ArticleCard article={leadStory} variant="hero" />
 
-      {secondaryList.length > 0 && (
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
-          {secondaryList.map((article) => (
+      {/* 次级图文网格 */}
+      {gridStories.length > 0 && (
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {gridStories.map((article) => (
+            <ArticleCard key={article.id} article={article} variant="standard" />
+          ))}
+        </div>
+      )}
+
+      {/* 其余精选故事紧凑横卡列表 */}
+      {compactStories.length > 0 && (
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+          {compactStories.map((article) => (
             <ArticleCard key={article.id} article={article} variant="compact" />
           ))}
         </div>

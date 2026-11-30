@@ -28,7 +28,7 @@ export function SearchPage() {
         <h1 className="mt-1.5 font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">
           寻找合拍的文字
         </h1>
-        <p className="mt-2 text-sm text-[var(--text-secondary)]">
+        <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
           输入标题关键词、作者或心境词汇，检索示例馆藏中的原创文章。
         </p>
 
@@ -43,28 +43,28 @@ export function SearchPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="例如：清晨、书店、睡前、猫咪..."
             aria-label="搜索心光日记文章"
-            className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] pl-11 pr-11 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-sage)]"
+            className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] pl-11 pr-11 py-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-sage)] min-h-[48px]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="清空搜索关键词"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+        <div className="mt-3.5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
           <span>常搜词：</span>
           {SUGGESTED_KEYWORDS.map((word) => (
             <button
               key={word}
               type="button"
               onClick={() => setQuery(word)}
-              className="rounded-md bg-[var(--bg-surface)] px-2.5 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-3 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-sage)]/50 transition-colors cursor-pointer min-h-[32px]"
             >
               {word}
             </button>
@@ -73,14 +73,14 @@ export function SearchPage() {
       </header>
 
       {columnsQuery.data && (
-        <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-[var(--border-hairline)]">
+        <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-[var(--border-hairline)]">
           <button
             type="button"
             onClick={() => setSelectedSlug('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[36px] border ${
               selectedSlug === 'all'
-                ? 'bg-[var(--accent-sage)] text-white'
-                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
+                : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             全部栏目
@@ -90,10 +90,10 @@ export function SearchPage() {
               key={col.id}
               type="button"
               onClick={() => setSelectedSlug(col.slug)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[36px] border ${
                 selectedSlug === col.slug
-                  ? 'bg-[var(--accent-sage)] text-white'
-                  : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'border-[var(--accent-sage)] bg-[var(--accent-sage)] text-white'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               {col.name}

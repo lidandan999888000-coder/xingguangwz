@@ -50,6 +50,8 @@ function createFreshQuota(date: string): PetDailyQuota {
     petExpLimit: 5,
     playExpCount: 0,
     playExpLimit: 4,
+    accompanyExpCount: 0,
+    accompanyExpLimit: 4,
     readRewardCount: 0,
     readRewardLimit: 5,
     rewardedArticleIds: [],
@@ -86,6 +88,13 @@ function loadStore(): PersistedPetStore {
     if (!parsed.quota || parsed.quota.date !== today) {
       parsed.quota = createFreshQuota(today);
       parsed.dailyTasks = DEFAULT_DAILY_TASKS.map((t) => ({ ...t }));
+    } else {
+      if (typeof parsed.quota.accompanyExpCount !== 'number') {
+        parsed.quota.accompanyExpCount = 0;
+      }
+      if (typeof parsed.quota.accompanyExpLimit !== 'number') {
+        parsed.quota.accompanyExpLimit = 4;
+      }
     }
 
     // 惰性计算离线饥饿与快乐缓慢下降，但严格设定保底 25，绝不死亡或退化
@@ -319,6 +328,48 @@ export const petService = {
           message: canGainExp
             ? `${store.pet.nickname} 舒服地蹭了蹭你的手心（经验 +${expGained}）`
             : `${store.pet.nickname} 很享受你的抚摸～（今日抚摸经验已达上限）`,
+          expGained,
+          lightPointsGained: 0,
+          leveledUpTo,
+          evolvedTo,
+        };
+      },
+      { delayMs: 140, ...options }
+    );
+  },
+
+  async accompanyPet(options?: RequestOptions): Promise<ApiResponse<PetActionFeedback>> {
+    return requestMockApi(
+      () => {
+        const store = loadStore();
+        if (!store.pet) throw new Error('请先领养一只心光萌宠。');
+
+        const canGainExp = store.quota.accompanyExpCount < store.quota.accompanyExpLimit;
+        const expGained = canGainExp ? 12 : 0;
+        const intimacyGained = canGainExp ? 8 : 2;
+
+        if (canGainExp) {
+          store.quota.accompanyExpCount += 1;
+        }
+
+        store.pet.attributes.mood = Math.min(100, store.pet.attributes.mood + 7);
+        incrementTaskProgress(store, 'pet_care', 1);
+
+        const { leveledUpTo, evolvedTo } = applyPetGrowth(store, expGained, intimacyGained, 0);
+        if (canGainExp) {
+          appendLog(
+            store,
+            'interact',
+            `安静陪伴了 ${store.pet.nickname} 一会儿（亲密 +${intimacyGained}，经验 +${expGained}）。`
+          );
+        }
+        saveStore(store);
+
+        return {
+          state: buildDashboardState(store),
+          message: canGainExp
+            ? `${store.pet.nickname} 静静依偎在你手边，心里暖暖的（亲密 +${intimacyGained}，经验 +${expGained}）`
+            : `${store.pet.nickname} 静静靠着你，有你在身边就很有安全感（亲密 +${intimacyGained}）`,
           expGained,
           lightPointsGained: 0,
           leveledUpTo,

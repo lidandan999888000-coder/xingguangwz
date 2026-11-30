@@ -1,16 +1,31 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { EditorialImage } from '../components/common/EditorialImage';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/StateFeedback';
 import { useAsyncData } from '../hooks/useAsyncData';
-import { dailyService } from '../services/api';
+import { columnService, dailyService } from '../services/api';
 
 export function TopicsPage() {
-  const topicsQuery = useAsyncData(() => dailyService.getTopics(), []);
+  const topicsQuery = useAsyncData(async () => {
+    const [topicsRes, columnsRes] = await Promise.all([
+      dailyService.getTopics(),
+      columnService.getAllColumns(),
+    ]);
+    return {
+      data: {
+        topics: topicsRes.data,
+        columns: columnsRes.data,
+      },
+      isMock: true as const,
+      sourceLabel: topicsRes.sourceLabel,
+      timestamp: topicsRes.timestamp,
+    };
+  }, []);
 
   return (
     <div className="py-8 sm:py-12 space-y-10">
       <header className="border-b border-[var(--border-hairline)] pb-6">
-        <p className="text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
+        <p className="text-xs font-medium text-[var(--accent-warm)]">
           策展专题 · V1.0 导览
         </p>
         <h1 className="mt-1.5 font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">
@@ -29,36 +44,82 @@ export function TopicsPage() {
         <EmptyState title="暂无专题合辑" description="编辑部正在策划新一期专题内容。" />
       )}
       {topicsQuery.status === 'success' && topicsQuery.data && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {topicsQuery.data.map((topic, index) => (
-            <div
-              key={topic.id}
-              className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-6 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between text-xs text-[var(--text-muted)] tabular-nums">
-                  <span>专题 0{index + 1}</span>
-                  <span>收录 {topic.articleCount} 篇</span>
-                </div>
-                <h2 className="mt-3 font-editorial text-xl font-semibold text-[var(--text-primary)] leading-snug">
-                  {topic.title}
-                </h2>
-                <p className="mt-2.5 text-sm text-[var(--text-secondary)] leading-relaxed">
-                  {topic.subtitle}
-                </p>
-              </div>
+        <div className="space-y-6">
+          {topicsQuery.data.topics.map((topic, index) => {
+            const linkedColumns = topic.columnSlugs
+              .map((slug) => topicsQuery.data?.columns.find((c) => c.slug === slug))
+              .filter(Boolean);
 
-              <div className="mt-6 pt-4 border-t border-[var(--border-hairline)]">
-                <Link
-                  to={`/columns/${topic.columnSlugs[0]}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4"
-                >
-                  <span>进入关联栏目阅读</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          ))}
+            return (
+              <article
+                key={topic.id}
+                className="card-editorial rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+              >
+                {topic.coverImage && (
+                  <div className="lg:col-span-5">
+                    <EditorialImage
+                      src={topic.coverImage}
+                      alt={topic.coverAlt ?? topic.title}
+                      titleFallback={topic.title}
+                      aspectClassName="aspect-[16/10] lg:aspect-auto lg:h-full min-h-[210px]"
+                    />
+                  </div>
+                )}
+
+                <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between text-xs text-[var(--text-muted)] tabular-nums">
+                      <span className="font-medium text-[var(--accent-warm)]">
+                        专题 0{index + 1}
+                      </span>
+                      <span>收录 {topic.articleCount} 篇</span>
+                    </div>
+
+                    <h2 className="mt-2.5 font-editorial text-xl sm:text-2xl font-semibold text-[var(--text-primary)] leading-snug">
+                      {topic.title}
+                    </h2>
+
+                    <p className="mt-2.5 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+                      {topic.subtitle}
+                    </p>
+
+                    {topic.curatorNote && (
+                      <p className="mt-3 rounded-xl bg-[var(--bg-surface)]/75 px-4 py-3 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                        卷首导语：{topic.curatorNote}
+                      </p>
+                    )}
+
+                    {linkedColumns.length > 0 && (
+                      <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                        <span className="text-[var(--text-muted)]">关联栏目：</span>
+                        {linkedColumns.map((col) =>
+                          col ? (
+                            <Link
+                              key={col.id}
+                              to={`/columns/${col.slug}`}
+                              className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)]/70 px-2.5 py-1 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-sage)]/50 transition-colors"
+                            >
+                              {col.name}
+                            </Link>
+                          ) : null
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-[var(--border-hairline)]">
+                    <Link
+                      to={`/columns/${topic.columnSlugs[0]}`}
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4"
+                    >
+                      <span>进入主栏目开始阅读</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

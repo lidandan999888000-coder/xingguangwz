@@ -32,7 +32,7 @@ export function PetAdoptionView({ speciesList, onAdopt }: PetAdoptionViewProps) 
   return (
     <div className="py-8 sm:py-12 space-y-8">
       <header className="max-w-2xl">
-        <p className="text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
+        <p className="text-xs font-medium text-[var(--accent-warm)]">
           心光萌宠 · 初次相遇
         </p>
         <h1 className="mt-1.5 font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">
@@ -53,9 +53,9 @@ export function PetAdoptionView({ speciesList, onAdopt }: PetAdoptionViewProps) 
               onClick={() => {
                 setSelectedId(species.id);
               }}
-              className={`text-left rounded-2xl border p-5 transition-colors cursor-pointer flex flex-col justify-between ${
+              className={`card-editorial text-left rounded-2xl border p-5 transition-colors cursor-pointer flex flex-col justify-between ${
                 isSelected
-                  ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)]/60'
+                  ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)]/55'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] hover:border-[var(--accent-sage)]/50'
               }`}
             >
@@ -109,7 +109,7 @@ export function PetAdoptionView({ speciesList, onAdopt }: PetAdoptionViewProps) 
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
             placeholder={`默认叫作：${selectedSpecies.name}`}
-            className="mt-2 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-sage)]"
+            className="mt-2 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-sage)] min-h-[44px]"
           />
         </div>
 
@@ -118,7 +118,7 @@ export function PetAdoptionView({ speciesList, onAdopt }: PetAdoptionViewProps) 
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent-sage)] px-6 py-3 text-sm font-medium text-white hover:bg-[var(--accent-sage-hover)] disabled:opacity-50 transition-colors cursor-pointer min-h-[44px]"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent-sage)] px-6 py-3 text-sm font-medium text-white hover:bg-[var(--accent-sage-hover)] disabled:opacity-50 transition-colors cursor-pointer min-h-[46px]"
         >
           <Sparkles className="w-4 h-4" aria-hidden="true" />
           <span>{submitting ? '正在迎接小家伙...' : `领养 ${selectedSpecies.name}`}</span>

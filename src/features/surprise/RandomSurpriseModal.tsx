@@ -1,6 +1,7 @@
 import { ArrowRight, RefreshCw, Shuffle, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { EditorialImage } from '../../components/common/EditorialImage';
 import { articleService } from '../../services/api';
 import { ArticleItem } from '../../types';
 import { formatReadMinutes } from '../../utils/format';
@@ -81,13 +82,13 @@ export function RandomSurpriseModal({ isOpen, onClose }: RandomSurpriseModalProp
           </button>
         </div>
 
-        <div className="py-5 min-h-[180px] flex flex-col justify-center">
+        <div className="py-5 min-h-[190px] flex flex-col justify-center">
           {loading ? (
             <div className="space-y-3 animate-pulse">
+              <div className="h-32 w-full rounded-xl bg-[var(--bg-surface)]" />
               <div className="h-3.5 w-28 rounded bg-[var(--bg-surface)]" />
               <div className="h-7 w-5/6 rounded bg-[var(--bg-surface)]" />
               <div className="h-4 w-full rounded bg-[var(--bg-surface)]" />
-              <div className="h-4 w-3/4 rounded bg-[var(--bg-surface)]" />
             </div>
           ) : errorMsg ? (
             <p className="text-sm text-[var(--status-error)] text-center py-6">
@@ -95,6 +96,17 @@ export function RandomSurpriseModal({ isOpen, onClose }: RandomSurpriseModalProp
             </p>
           ) : article ? (
             <div>
+              {article.coverImage && (
+                <div className="mb-4 rounded-xl overflow-hidden border border-[var(--border-hairline)]">
+                  <EditorialImage
+                    src={article.coverImage}
+                    alt={article.coverAlt}
+                    titleFallback={article.title}
+                    aspectClassName="aspect-[16/9]"
+                  />
+                </div>
+              )}
+
               <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] tabular-nums">
                 <span className="font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
                   {article.columnName}
@@ -105,15 +117,15 @@ export function RandomSurpriseModal({ isOpen, onClose }: RandomSurpriseModalProp
                 <span>{article.author}</span>
               </div>
 
-              <h3 className="mt-3 font-editorial text-xl sm:text-2xl font-semibold text-[var(--text-primary)] leading-snug">
+              <h3 className="mt-2.5 font-editorial text-xl sm:text-2xl font-semibold text-[var(--text-primary)] leading-snug">
                 {article.title}
               </h3>
 
-              <p className="mt-3 text-sm text-[var(--text-secondary)] leading-relaxed">
+              <p className="mt-2.5 text-sm text-[var(--text-secondary)] leading-relaxed">
                 {article.subtitle}
               </p>
 
-              <p className="mt-3 text-xs text-[var(--text-muted)] leading-relaxed line-clamp-2">
+              <p className="mt-2 text-xs text-[var(--text-muted)] leading-relaxed line-clamp-2">
                 {article.excerpt}
               </p>
             </div>
@@ -129,7 +141,7 @@ export function RandomSurpriseModal({ isOpen, onClose }: RandomSurpriseModalProp
             type="button"
             disabled={loading}
             onClick={() => void drawArticle(article?.id)}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface)] disabled:opacity-50 transition-colors cursor-pointer min-h-[44px]"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface)] disabled:opacity-50 transition-colors cursor-pointer min-h-[44px]"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>换一篇看看</span>
@@ -139,7 +151,7 @@ export function RandomSurpriseModal({ isOpen, onClose }: RandomSurpriseModalProp
             type="button"
             disabled={loading || !article}
             onClick={handleReadNow}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent-sage)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-sage-hover)] disabled:opacity-50 transition-colors cursor-pointer min-h-[44px]"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent-sage)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-sage-hover)] disabled:opacity-50 transition-colors cursor-pointer min-h-[44px]"
           >
             <span>立即进入阅读</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />

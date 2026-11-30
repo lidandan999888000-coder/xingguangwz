@@ -37,8 +37,15 @@ export interface ColumnCategory {
   subtitle: string;
   description: string;
   articleCount: number;
+  coverImage?: string;
+  coverAlt?: string;
   theme: ColumnTheme;
   isMock: true;
+}
+
+export interface ArticleBodySection {
+  heading?: string;
+  paragraphs: string[];
 }
 
 export interface ArticleItem {
@@ -47,6 +54,11 @@ export interface ArticleItem {
   subtitle: string;
   excerpt: string;
   content: string[];
+  sections?: ArticleBodySection[];
+  pullQuote?: string;
+  inlineImage?: string;
+  inlineImageCaption?: string;
+  closingNote?: string;
   columnId: string;
   columnSlug: ColumnSlug;
   columnName: string;
@@ -73,8 +85,11 @@ export interface TopicCollection {
   id: string;
   title: string;
   subtitle: string;
+  curatorNote?: string;
   articleCount: number;
   columnSlugs: ColumnSlug[];
+  coverImage?: string;
+  coverAlt?: string;
   isMock: true;
 }
 
@@ -95,4 +110,3 @@ export interface AsyncState<T> {
 }
 
 export * from './pet';
-
