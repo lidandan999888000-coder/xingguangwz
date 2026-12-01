@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Moon, Share2, Sparkles, Sun, Type } from 'lucide-react';
+import { ArrowLeft, Bookmark, Check, Moon, Share2, Sparkles, Sun, Type } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArticleCard } from '../components/cards/ArticleCard';
@@ -6,6 +6,7 @@ import { EditorialImage } from '../components/common/EditorialImage';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/StateFeedback';
 import { UiButton, UiCard, UiLinkButton, UiProgressBar } from '../components/ui';
 import { useAsyncData } from '../hooks/useAsyncData';
+import { usePersonalJournal } from '../hooks/usePersonalJournal';
 import { useReadingPrefs } from '../hooks/useReadingPrefs';
 import { useReadingReward } from '../hooks/useReadingReward';
 import { useTheme } from '../hooks/useTheme';
@@ -16,6 +17,7 @@ export function ArticleDetailPage() {
   const { id = '' } = useParams<{ id: string }>();
   const { isDark, toggleTheme } = useTheme();
   const { fontSize, setFontSize } = useReadingPrefs();
+  const { isArticleFavorite, toggleFavoriteArticle, recordArticleVisit } = usePersonalJournal();
   const [linkCopied, setLinkCopied] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
 
@@ -36,6 +38,12 @@ export function ArticleDetailPage() {
   const article = articleQuery.data?.article;
   const related = articleQuery.data?.related ?? [];
   const readingReward = useReadingReward(article?.id, article?.title);
+  const isFavorited = article ? isArticleFavorite(article.id) : false;
+
+  useEffect(() => {
+    if (!article) return;
+    recordArticleVisit(article.id, article.title, article.columnName);
+  }, [article?.id, article?.title, article?.columnName, recordArticleVisit]);
 
   useEffect(() => {
     const updateScroll = () => {
@@ -197,21 +205,35 @@ export function ArticleDetailPage() {
               <span>{formatChineseDate(article.publishedAt)}</span>
             </div>
 
-            <UiButton variant="secondary" size="sm" onClick={handleShareCopy}>
-              {linkCopied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-[var(--accent-sage)]" aria-hidden="true" />
-                  <span className="text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
-                    已复制阅读链接
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>分享文章</span>
-                </>
-              )}
-            </UiButton>
+            <div className="flex flex-wrap items-center gap-2">
+              <UiButton
+                variant={isFavorited ? 'soft' : 'secondary'}
+                size="sm"
+                onClick={() => toggleFavoriteArticle(article.id)}
+              >
+                <Bookmark
+                  className={`w-3.5 h-3.5 ${isFavorited ? 'fill-current text-[var(--accent-sage)]' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>{isFavorited ? '已收藏' : '收藏本文'}</span>
+              </UiButton>
+
+              <UiButton variant="secondary" size="sm" onClick={handleShareCopy}>
+                {linkCopied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[var(--accent-sage)]" aria-hidden="true" />
+                    <span className="text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
+                      已复制阅读链接
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>分享文章</span>
+                  </>
+                )}
+              </UiButton>
+            </div>
           </div>
         </header>
 
@@ -355,7 +377,13 @@ export function ArticleDetailPage() {
           <p className="font-editorial text-sm text-[var(--text-secondary)]">
             —— 每天一点光，照亮平凡生活。
           </p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              to="/diary"
+              className="inline-flex items-center min-h-[40px] text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline underline-offset-4"
+            >
+              打开微光日记与收藏
+            </Link>
             <Link
               to={`/columns/${article.columnSlug}`}
               className="inline-flex items-center min-h-[40px] text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline underline-offset-4"

@@ -1,9 +1,10 @@
-import { Compass, Heart, Home, Search } from 'lucide-react';
+import { Compass, Heart, Home, NotebookPen, Search } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 
 const MOBILE_TABS = [
   { to: '/', label: '首页', icon: Home, end: true },
   { to: '/columns', label: '栏目', icon: Compass, end: false },
+  { to: '/diary', label: '日记', icon: NotebookPen, end: false },
   { to: '/pet', label: '萌宠', icon: Heart, end: false },
   { to: '/search', label: '搜索', icon: Search, end: false },
 ];
@@ -16,7 +17,7 @@ export function MobileBottomNav() {
       aria-label="移动端底部导航"
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--bg-canvas)]/95 backdrop-blur-md border-t border-[var(--border-hairline)] pb-safe"
     >
-      <div className="grid grid-cols-4 h-[58px] px-1.5">
+      <div className="grid grid-cols-5 h-[58px] px-1">
         {MOBILE_TABS.map((tab) => {
           const Icon = tab.icon;
           const isExactCurrent = location.pathname === tab.to;

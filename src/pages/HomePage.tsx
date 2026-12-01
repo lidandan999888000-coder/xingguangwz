@@ -2,9 +2,9 @@ import { useOutletContext } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/StateFeedback';
 import { BedtimeReadingSection } from '../features/home/BedtimeReadingSection';
 import { ColumnsDirectorySection } from '../features/home/ColumnsDirectorySection';
-import { DailyQuoteSection } from '../features/home/DailyQuoteSection';
+import { DailyMoodAndQuoteSection } from '../features/home/DailyMoodAndQuoteSection';
 import { FeaturedStoriesSection } from '../features/home/FeaturedStoriesSection';
-import { HomePetCard } from '../features/home/HomePetCard';
+import { HomeSanctuaryHero } from '../features/home/HomeSanctuaryHero';
 import { HomeTopicsSection } from '../features/home/HomeTopicsSection';
 import { LightMomentSection } from '../features/home/LightMomentSection';
 import { MorningBreakfastSection } from '../features/home/MorningBreakfastSection';
@@ -74,12 +74,13 @@ export function HomePage() {
 
   return (
     <div>
+      <HomeSanctuaryHero morningArticle={feed.morningBreakfast} />
       <MorningBreakfastSection
         article={feed.morningBreakfast}
         extraMorningArticle={extraMorning}
+        sideStories={feed.featuredStories.slice(0, 2)}
       />
-      <HomePetCard />
-      <DailyQuoteSection quote={quote} />
+      <DailyMoodAndQuoteSection quote={quote} />
       <ColumnsDirectorySection columns={columns} />
       <FeaturedStoriesSection articles={feed.featuredStories} />
       <LightMomentSection articles={feed.lightMoments} />

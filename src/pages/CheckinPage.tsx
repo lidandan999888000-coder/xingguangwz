@@ -1,10 +1,12 @@
 import { Award, CalendarDays, CheckCircle2, Flame, Sparkles } from 'lucide-react';
+import { motion, MotionConfig } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { UiButton, UiCard, UiLinkButton, UiProgressBar } from '../components/ui';
 import { usePetCompanion } from '../hooks/usePetCompanion';
 
 const WEEKDAY_HEADERS = ['一', '二', '三', '四', '五', '六', '日'];
+const CHECKIN_GARDEN_SCENE = '/src/assets/images/checkin_garden_scene_1796057531795.jpg';
 
 const MILESTONES = [
   { days: 1, title: '初见微光', note: '开启每日阅读的第一份记录' },
@@ -25,6 +27,7 @@ export function CheckinPage() {
   const { dashboard, recordDailyCheckin } = usePetCompanion();
   const [submitting, setSubmitting] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
+  const [justStamped, setJustStamped] = useState(false);
 
   const checkedToday = dashboard?.checkedInToday ?? false;
   const checkinDays = dashboard?.checkinDays ?? 0;
@@ -87,220 +90,243 @@ export function CheckinPage() {
     try {
       const res = await recordDailyCheckin();
       setFeedbackMsg(res.message);
+      setJustStamped(true);
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="py-8 sm:py-12 max-w-4xl mx-auto space-y-8">
-      <header className="border-b border-[var(--border-hairline)] pb-6">
-        <p className="text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
-          每日阅读仪式 · 心光记录
-        </p>
-        <h1 className="mt-1.5 font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">
-          记录今天的一点阅读微光
-        </h1>
-        <p className="mt-2.5 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-          完成每日阅读打卡可立即获得心光值与萌宠成长经验，并计入宠物进化所需的累计打卡天数。
-        </p>
-      </header>
-
-      {/* 今日打卡主卡片 */}
-      <UiCard
-        tone={checkedToday ? 'sage' : 'elevated'}
-        padding="lg"
-        radius="lg"
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6"
-      >
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)] tabular-nums">
-            <span>{calendarInfo.todayLabel}</span>
-            <span aria-hidden="true">·</span>
-            <span>
-              累计打卡 <strong className="text-[var(--text-primary)]">{checkinDays} 天</strong>
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>
-              当前心光值 <strong className="text-[var(--text-primary)]">{dashboard?.lightPoints ?? 0}</strong>
-            </span>
-          </div>
-
-          <h2 className="font-editorial text-2xl font-semibold text-[var(--text-primary)]">
-            {checkedToday ? '今日已完成阅读微光打卡' : '今天还没记录阅读足迹'}
-          </h2>
-          <p className="text-sm text-[var(--text-secondary)] leading-relaxed max-w-xl">
-            {feedbackMsg
-              ? feedbackMsg
-              : checkedToday
-              ? '愿今天的几分钟阅读，为你和萌宠留下一份温和的平静。'
-              : '点击打卡即可领取心光值 +30，若已领养萌宠还将同步获得经验 +25。'}
-          </p>
-        </div>
-
-        <UiButton
-          variant={checkedToday ? 'soft' : 'primary'}
-          size="lg"
-          disabled={checkedToday || submitting}
-          onClick={() => void handleCheckin()}
-        >
-          <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-          <span>{checkedToday ? '今日已打卡' : submitting ? '正在记录...' : '完成今日打卡'}</span>
-        </UiButton>
-      </UiCard>
-
-      {/* 日历月视图与打卡里程碑 */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <UiCard tone="elevated" padding="md" radius="md" className="lg:col-span-7 space-y-5">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <CalendarDays className="w-4 h-4 text-[var(--accent-sage)]" aria-hidden="true" />
-              <h2 className="font-editorial text-lg font-semibold text-[var(--text-primary)] tabular-nums">
-                {calendarInfo.monthTitle} · 阅读足迹
-              </h2>
-            </div>
-            <span className="text-xs text-[var(--text-muted)]">
-              绿色标记为已打卡日
-            </span>
-          </div>
-
-          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-medium text-[var(--text-muted)]">
-            {WEEKDAY_HEADERS.map((wd) => (
-              <div key={wd} className="py-1">
-                {wd}
-              </div>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-7 gap-1.5 text-center">
-            {calendarInfo.cells.map((cell, idx) =>
-              cell.day === null ? (
-                <div key={`empty-${idx}`} className="h-10" aria-hidden="true" />
-              ) : (
-                <div
-                  key={cell.dateKey}
-                  aria-label={`${cell.dateKey}${cell.isChecked ? ' 已打卡' : ''}`}
-                  className={`h-10 rounded-xl flex items-center justify-center text-xs font-medium tabular-nums transition-colors ${
-                    cell.isChecked
-                      ? 'bg-[var(--accent-sage)] text-white font-semibold'
-                      : cell.isToday
-                      ? 'border border-[var(--accent-sage)] bg-[var(--accent-sage-soft)]/50 text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] font-semibold'
-                      : 'bg-[var(--bg-surface)]/65 text-[var(--text-secondary)]'
-                  }`}
-                >
-                  {cell.day}
+    <MotionConfig reducedMotion="user">
+      <div className="py-6 sm:py-10 max-w-5xl mx-auto space-y-8">
+        {/* 一、花园点亮仪式横幅 */}
+        <section className="relative overflow-hidden rounded-[30px] border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] card-editorial">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            <div className="lg:col-span-7 p-6 sm:p-9 flex flex-col justify-between gap-6">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)] tabular-nums">
+                  <span className="font-semibold text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
+                    每日阅读仪式 · 心光花园
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{calendarInfo.todayLabel}</span>
                 </div>
-              )
-            )}
-          </div>
 
-          <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
-            日历仅展示本设备真实记录的打卡日期；若已领养萌宠，每次打卡都会同步计入成长天数。
-          </p>
-        </UiCard>
+                <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] leading-tight">
+                  {checkedToday ? '今日已点亮一盏阅读微光' : '记录今天的一点阅读微光'}
+                </h1>
 
-        {/* 里程碑与今日任务联动 */}
-        <div className="lg:col-span-5 space-y-6">
-          <UiCard tone="elevated" padding="md" radius="md" className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Award className="w-4 h-4 text-[var(--accent-warm)]" aria-hidden="true" />
-              <h2 className="font-editorial text-lg font-semibold text-[var(--text-primary)]">
-                累计微光里程碑
-              </h2>
+                <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-[1.82] max-w-xl">
+                  {feedbackMsg
+                    ? feedbackMsg
+                    : checkedToday
+                    ? '愿今天的几分钟阅读，为你和萌宠留下一份温和的平静。'
+                    : '点击完成今日打卡，即可立即领取心光值 +30；若已领养萌宠还将同步获得成长经验 +25。'}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[var(--border-hairline)]">
+                <div className="flex items-center gap-5 text-xs sm:text-sm text-[var(--text-secondary)] tabular-nums">
+                  <span>
+                    累计打卡 <strong className="text-[var(--text-primary)]">{checkinDays} 天</strong>
+                  </span>
+                  <span aria-hidden="true" className="text-[var(--text-muted)]">·</span>
+                  <span>
+                    心光值 <strong className="text-[var(--text-primary)]">{dashboard?.lightPoints ?? 0}</strong>
+                  </span>
+                </div>
+
+                <motion.div
+                  animate={justStamped ? { scale: [1, 1.06, 1] } : undefined}
+                  transition={{ duration: 0.45, ease: 'easeOut' }}
+                >
+                  <UiButton
+                    variant={checkedToday ? 'soft' : 'primary'}
+                    size="lg"
+                    disabled={checkedToday || submitting}
+                    onClick={() => void handleCheckin()}
+                  >
+                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                    <span>{checkedToday ? '今日已打卡' : submitting ? '正在点亮...' : '完成今日打卡'}</span>
+                  </UiButton>
+                </motion.div>
+              </div>
             </div>
 
-            <div className="space-y-2.5">
-              {MILESTONES.map((ms) => {
-                const reached = checkinDays >= ms.days;
-                return (
+            <div className="lg:col-span-5 relative min-h-[210px] lg:min-h-[280px] bg-[var(--bg-surface)]">
+              <img
+                src={CHECKIN_GARDEN_SCENE}
+                alt="新芽盆栽与温柔发光的纸灯笼"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+              {checkedToday && (
+                <motion.div
+                  initial={justStamped ? { scale: 0.75, opacity: 0 } : false}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.4, ease: 'easeOut' }}
+                  className="absolute bottom-4 right-4 rounded-2xl bg-[var(--bg-surface-elevated)]/92 backdrop-blur-sm border border-[var(--accent-sage)]/45 px-3.5 py-2 text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] shadow-sm inline-flex items-center gap-1.5"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[var(--accent-warm)]" aria-hidden="true" />
+                  <span>今日微光印章 · 已点亮</span>
+                </motion.div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* 二、日历月视图与五阶连续打卡里程碑 */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <UiCard tone="elevated" padding="md" radius="lg" className="lg:col-span-7 space-y-5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <CalendarDays className="w-4 h-4 text-[var(--accent-sage)]" aria-hidden="true" />
+                <h2 className="font-editorial text-lg font-semibold text-[var(--text-primary)] tabular-nums">
+                  {calendarInfo.monthTitle} · 阅读足迹
+                </h2>
+              </div>
+              <span className="text-xs text-[var(--text-muted)]">
+                绿色标记为已打卡日
+              </span>
+            </div>
+
+            <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-medium text-[var(--text-muted)]">
+              {WEEKDAY_HEADERS.map((wd) => (
+                <div key={wd} className="py-1">
+                  {wd}
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-7 gap-1.5 text-center">
+              {calendarInfo.cells.map((cell, idx) =>
+                cell.day === null ? (
+                  <div key={`empty-${idx}`} className="h-10" aria-hidden="true" />
+                ) : (
                   <div
-                    key={ms.days}
-                    className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between gap-3 ${
-                      reached
-                        ? 'border-[var(--accent-sage)]/45 bg-[var(--accent-sage-soft)]/45'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/55'
+                    key={cell.dateKey}
+                    aria-label={`${cell.dateKey}${cell.isChecked ? ' 已打卡' : ''}`}
+                    className={`h-10 rounded-xl flex items-center justify-center text-xs font-medium tabular-nums transition-colors ${
+                      cell.isChecked
+                        ? 'bg-[var(--accent-sage)] text-white font-semibold shadow-xs'
+                        : cell.isToday
+                        ? 'border border-[var(--accent-sage)] bg-[var(--accent-sage-soft)]/50 text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] font-semibold'
+                        : 'bg-[var(--bg-surface)]/65 text-[var(--text-secondary)]'
                     }`}
                   >
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[var(--text-primary)] tabular-nums">
-                        {ms.days} 天 · {ms.title}
-                      </p>
-                      <p className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate">
-                        {ms.note}
-                      </p>
-                    </div>
-                    <span
-                      className={`text-[11px] font-medium whitespace-nowrap shrink-0 ${
-                        reached
-                          ? 'text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]'
-                          : 'text-[var(--text-muted)]'
-                      }`}
-                    >
-                      {reached ? '已达成' : `还差 ${ms.days - checkinDays} 天`}
-                    </span>
+                    {cell.day}
                   </div>
-                );
-              })}
+                )
+              )}
             </div>
+
+            <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+              日历仅展示本设备真实记录的打卡日期；若已领养萌宠，每次打卡都会同步计入成长天数。
+            </p>
           </UiCard>
 
-          {dashboard && dashboard.dailyTasks.length > 0 && (
-            <UiCard tone="soft" padding="md" radius="md" className="space-y-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Flame className="w-4 h-4 text-[var(--accent-sage)]" aria-hidden="true" />
-                  <h3 className="font-editorial text-base font-semibold text-[var(--text-primary)]">
-                    今日阅读任务进度
-                  </h3>
-                </div>
-                <Link
-                  to="/pet"
-                  className="text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4"
-                >
-                  前往领奖
-                </Link>
+          <div className="lg:col-span-5 space-y-6">
+            <UiCard tone="elevated" padding="md" radius="lg" className="space-y-4">
+              <div className="flex items-center gap-2">
+                <Award className="w-4 h-4 text-[var(--accent-warm)]" aria-hidden="true" />
+                <h2 className="font-editorial text-lg font-semibold text-[var(--text-primary)]">
+                  累计微光里程碑
+                </h2>
               </div>
+
               <div className="space-y-2.5">
-                {dashboard.dailyTasks.slice(0, 3).map((task) => (
-                  <UiProgressBar
-                    key={task.code}
-                    label={task.title}
-                    valueLabel={`${task.progress}/${task.target}`}
-                    value={task.progress}
-                    max={task.target}
-                    tone="sage"
-                    height="sm"
-                  />
-                ))}
+                {MILESTONES.map((ms) => {
+                  const reached = checkinDays >= ms.days;
+                  return (
+                    <div
+                      key={ms.days}
+                      className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between gap-3 ${
+                        reached
+                          ? 'border-[var(--accent-sage)]/45 bg-[var(--accent-sage-soft)]/45'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/55'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-[var(--text-primary)] tabular-nums">
+                          {ms.days} 天 · {ms.title}
+                        </p>
+                        <p className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate">
+                          {ms.note}
+                        </p>
+                      </div>
+                      <span
+                        className={`text-[11px] font-medium whitespace-nowrap shrink-0 ${
+                          reached
+                            ? 'text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]'
+                            : 'text-[var(--text-muted)]'
+                        }`}
+                      >
+                        {reached ? '已达成' : `还差 ${ms.days - checkinDays} 天`}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </UiCard>
-          )}
-        </div>
-      </div>
 
-      {/* 存储说明 */}
-      <UiCard tone="soft" padding="md" radius="md" className="space-y-3">
-        <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[var(--accent-warm)]" aria-hidden="true" />
-          <h3 className="font-editorial text-lg font-medium text-[var(--text-primary)]">
-            打卡与萌宠联动说明
-          </h3>
+            {dashboard && dashboard.dailyTasks.length > 0 && (
+              <UiCard tone="soft" padding="md" radius="lg" className="space-y-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Flame className="w-4 h-4 text-[var(--accent-sage)]" aria-hidden="true" />
+                    <h3 className="font-editorial text-base font-semibold text-[var(--text-primary)]">
+                      今日阅读任务进度
+                    </h3>
+                  </div>
+                  <Link
+                    to="/pet"
+                    className="text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4"
+                  >
+                    前往领奖
+                  </Link>
+                </div>
+                <div className="space-y-2.5">
+                  {dashboard.dailyTasks.slice(0, 3).map((task) => (
+                    <UiProgressBar
+                      key={task.code}
+                      label={task.title}
+                      valueLabel={`${task.progress}/${task.target}`}
+                      value={task.progress}
+                      max={task.target}
+                      tone="sage"
+                      height="sm"
+                    />
+                  ))}
+                </div>
+              </UiCard>
+            )}
+          </div>
         </div>
-        <p className="text-sm text-[var(--text-secondary)] leading-[1.8]">
-          当前打卡状态保存于本设备浏览器本地存储中，后续接入账号系统与 Cloudflare D1 后将支持跨设备同步。
-        </p>
-        <div className="pt-1 flex flex-wrap items-center gap-5">
-          <UiLinkButton to="/pet" variant="secondary" size="sm">
-            前往心光萌宠小屋
-          </UiLinkButton>
-          <Link
-            to="/"
-            className="inline-flex items-center min-h-[40px] text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline underline-offset-4"
-          >
-            回到首页继续阅读
-          </Link>
-        </div>
-      </UiCard>
-    </div>
+
+        {/* 三、本地存储说明 */}
+        <UiCard tone="soft" padding="md" radius="md" className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[var(--accent-warm)]" aria-hidden="true" />
+            <h3 className="font-editorial text-lg font-medium text-[var(--text-primary)]">
+              打卡与萌宠联动说明
+            </h3>
+          </div>
+          <p className="text-sm text-[var(--text-secondary)] leading-[1.8]">
+            当前打卡状态保存于本设备浏览器本地存储中，后续接入账号系统与 Cloudflare D1 后将支持跨设备同步。
+          </p>
+          <div className="pt-1 flex flex-wrap items-center gap-5">
+            <UiLinkButton to="/pet" variant="secondary" size="sm">
+              前往心光萌宠小屋
+            </UiLinkButton>
+            <Link
+              to="/"
+              className="inline-flex items-center min-h-[40px] text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline underline-offset-4"
+            >
+              回到首页继续阅读
+            </Link>
+          </div>
+        </UiCard>
+      </div>
+    </MotionConfig>
   );
 }

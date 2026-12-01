@@ -1,169 +1,153 @@
-import { ArrowRight, BookOpen, CalendarCheck2, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EditorialImage } from '../../components/common/EditorialImage';
-import { UiCard, UiLinkButton } from '../../components/ui';
+import { UiLinkButton } from '../../components/ui';
 import { ArticleItem } from '../../types';
-import { formatChineseDate, formatReadMinutes, getGreetingPeriod } from '../../utils/format';
+import { formatChineseDate, formatReadMinutes } from '../../utils/format';
 
 interface MorningBreakfastSectionProps {
   article: ArticleItem;
   extraMorningArticle?: ArticleItem;
+  sideStories?: ArticleItem[];
 }
 
 export function MorningBreakfastSection({
   article,
   extraMorningArticle,
+  sideStories = [],
 }: MorningBreakfastSectionProps) {
-  const greeting = getGreetingPeriod();
-  const leadPassage = article.content[0] ?? article.excerpt;
+  const editorialQueue = [
+    ...(extraMorningArticle ? [extraMorningArticle] : []),
+    ...sideStories.filter((item) => item.id !== article.id && item.id !== extraMorningArticle?.id),
+  ].slice(0, 3);
 
   return (
-    <section aria-labelledby="magazine-cover-heading" className="pt-6 sm:pt-10 pb-4 space-y-6 sm:space-y-8">
-      {/* 刊物题头条：问候语、期刊期号与今日打卡快捷入口 */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-hairline)]">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[var(--text-secondary)]">
-          <span className="font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
-            {greeting}
-          </span>
-          <span aria-hidden="true" className="text-[var(--text-muted)]">·</span>
-          <span className="tabular-nums text-[var(--text-muted)]">{article.issueNumber}</span>
-          <span aria-hidden="true" className="hidden sm:inline text-[var(--text-muted)]">·</span>
-          <span className="hidden sm:inline text-[var(--text-secondary)]">
-            每天一点光，照亮平凡生活
-          </span>
+    <section aria-labelledby="magazine-cover-heading" className="py-10 sm:py-12 space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-3 border-b border-[var(--border-hairline)]">
+        <div>
+          <p className="text-xs font-medium text-[var(--accent-warm)]">
+            本期封面刊物 · 每日精神早餐
+          </p>
+          <h2
+            id="magazine-cover-heading"
+            className="mt-1 font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]"
+          >
+            今日晨读精选
+          </h2>
         </div>
 
         <Link
-          to="/checkin"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4 whitespace-nowrap shrink-0 min-h-[36px]"
+          to="/columns"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4 whitespace-nowrap min-h-[40px]"
         >
-          <CalendarCheck2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>今日阅读打卡</span>
+          <span>进入十二栏目</span>
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
       </div>
 
-      {/* 一、首屏主视觉区域（现代生活杂志封面风格） */}
-      <UiCard tone="elevated" padding="none" radius="lg" className="overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+      {/* 不对称杂志对开排版：左大图主推 + 右清爽分割线选读清单 */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <article className="lg:col-span-7 group space-y-4">
           <Link
             to={`/articles/${article.id}`}
-            className="group lg:col-span-7 block bg-[var(--bg-surface)] overflow-hidden"
+            className="block rounded-[26px] overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)] card-editorial"
           >
             <EditorialImage
               src={article.coverImage}
               alt={article.coverAlt}
               titleFallback={article.title}
-              aspectClassName="aspect-[16/10] lg:aspect-auto lg:h-full min-h-[240px] sm:min-h-[340px]"
+              aspectClassName="aspect-[16/10]"
             />
           </Link>
 
-          <div className="lg:col-span-5 p-6 sm:p-8 lg:p-9 flex flex-col justify-between">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)] tabular-nums">
-                <span className="font-medium text-[var(--accent-warm)]">
-                  本期封面推荐
-                </span>
-                <span aria-hidden="true">·</span>
-                <Link
-                  to={`/columns/${article.columnSlug}`}
-                  className="font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4"
-                >
-                  {article.columnName}
-                </Link>
-                <span aria-hidden="true">·</span>
-                <span>{formatReadMinutes(article.readMinutes)}</span>
-              </div>
-
-              <h1
-                id="magazine-cover-heading"
-                className="mt-4 font-editorial text-2xl sm:text-3xl lg:text-[32px] font-semibold text-[var(--text-primary)] leading-[1.35]"
+          <div className="space-y-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)] tabular-nums">
+              <span className="font-medium text-[var(--accent-warm)]">封面主打</span>
+              <span aria-hidden="true">·</span>
+              <Link
+                to={`/columns/${article.columnSlug}`}
+                className="font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4"
               >
-                <Link
-                  to={`/articles/${article.id}`}
-                  className="hover:text-[var(--accent-sage-ink)] dark:hover:text-[var(--accent-sage)] transition-colors"
-                >
-                  {article.title}
-                </Link>
-              </h1>
-
-              <p className="mt-4 text-sm sm:text-[15px] text-[var(--text-secondary)] leading-[1.8]">
-                {article.subtitle}
-              </p>
-
-              <p className="mt-3 text-xs sm:text-sm text-[var(--text-muted)] leading-[1.75] line-clamp-3">
-                {article.excerpt}
-              </p>
+                {article.columnName}
+              </Link>
+              <span aria-hidden="true">·</span>
+              <span>{formatReadMinutes(article.readMinutes)}</span>
+              <span aria-hidden="true">·</span>
+              <span>{formatChineseDate(article.publishedAt)}</span>
             </div>
 
-            <div className="mt-7 pt-5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-4">
-              <div className="text-xs text-[var(--text-muted)] tabular-nums">
-                <span>文 / {article.author}</span>
-                <span className="mx-2" aria-hidden="true">·</span>
-                <span>{formatChineseDate(article.publishedAt)}</span>
-              </div>
+            <h3 className="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] leading-[1.35]">
+              <Link
+                to={`/articles/${article.id}`}
+                className="hover:text-[var(--accent-sage-ink)] dark:hover:text-[var(--accent-sage)] transition-colors"
+              >
+                {article.title}
+              </Link>
+            </h3>
 
-              <UiLinkButton to={`/articles/${article.id}`} variant="primary" size="md">
-                <span>开始今日阅读</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-[1.82]">
+              {article.subtitle}
+            </p>
+
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
+              <span className="text-xs text-[var(--text-muted)]">文 / {article.author}</span>
+              <UiLinkButton to={`/articles/${article.id}`} variant="secondary" size="sm">
+                <BookOpen className="w-3.5 h-3.5 text-[var(--accent-sage)]" aria-hidden="true" />
+                <span>阅读封面全文</span>
               </UiLinkButton>
             </div>
           </div>
-        </div>
-      </UiCard>
+        </article>
 
-      {/* 二、每日精神早餐：柔和杏米底色晨读导语 */}
-      <UiCard
-        tone="apricot"
-        padding="md"
-        radius="md"
-        aria-labelledby="morning-breakfast-heading"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 space-y-2.5">
+        {/* 右侧：杂志型分割线编辑精选清单（打破千篇一律的卡片盒子） */}
+        <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
+          <div className="rounded-3xl bg-[var(--bg-apricot-soft)]/75 border border-[var(--border-hairline)] p-5 sm:p-6 space-y-2">
             <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-warm-brown)]">
               <Sparkles className="w-3.5 h-3.5 text-[var(--accent-warm)]" aria-hidden="true" />
-              <span>每日精神早餐 · 今日晨读主题</span>
+              <span>编辑部今日陪读序言</span>
             </div>
-            <h2
-              id="morning-breakfast-heading"
-              className="font-editorial text-xl sm:text-2xl font-semibold text-[var(--text-primary)] leading-snug"
-            >
-              在热茶变凉之前，先把这一天的呼吸放平
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)] leading-[1.82]">
-              “{leadPassage}”
+            <p className="font-editorial text-base sm:text-lg text-[var(--text-primary)] leading-[1.7]">
+              “{article.content[0] ?? article.excerpt}”
             </p>
           </div>
 
-          <div className="lg:col-span-5 lg:border-l lg:border-[var(--border-hairline)] lg:pl-6 flex flex-col justify-between gap-4">
-            <div className="space-y-1.5">
-              <p className="text-xs font-medium text-[var(--text-muted)]">
-                编辑部今日陪读提示
-              </p>
-              <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-                {extraMorningArticle
-                  ? `配读推荐：《${extraMorningArticle.title}》（${extraMorningArticle.readMinutes} 分钟）`
-                  : '选一个不受屏幕打扰的小片刻，慢慢读完这一篇。'}
-              </p>
-            </div>
+          <div className="divide-y divide-[var(--border-hairline)] border-t border-b border-[var(--border-hairline)]">
+            {editorialQueue.map((item, idx) => (
+              <Link
+                key={item.id}
+                to={`/articles/${item.id}`}
+                className="group py-4 flex items-start justify-between gap-4 hover:bg-[var(--bg-surface)]/45 px-2 -mx-2 rounded-xl transition-colors"
+              >
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)] tabular-nums">
+                    <span className="font-semibold text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
+                      0{idx + 1}
+                    </span>
+                    <span>{item.columnName}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{formatReadMinutes(item.readMinutes)}</span>
+                  </div>
+                  <h4 className="font-editorial text-base sm:text-lg font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-sage-ink)] dark:group-hover:text-[var(--accent-sage)] leading-snug line-clamp-2">
+                    {item.title}
+                  </h4>
+                  <p className="text-xs text-[var(--text-secondary)] line-clamp-1">
+                    {item.subtitle}
+                  </p>
+                </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <UiLinkButton to={`/articles/${article.id}`} variant="secondary" size="sm">
-                <BookOpen className="w-3.5 h-3.5 text-[var(--accent-sage)]" aria-hidden="true" />
-                <span>读完本期早餐</span>
-              </UiLinkButton>
-              {extraMorningArticle && (
-                <Link
-                  to={`/articles/${extraMorningArticle.id}`}
-                  className="inline-flex items-center min-h-[40px] text-xs sm:text-sm font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline underline-offset-4"
-                >
-                  再读一篇生活美学
-                </Link>
-              )}
-            </div>
+                {item.coverImage && (
+                  <img
+                    src={item.coverImage}
+                    alt={item.title}
+                    referrerPolicy="no-referrer"
+                    className="w-20 h-16 rounded-xl object-cover shrink-0 border border-[var(--border-hairline)]"
+                  />
+                )}
+              </Link>
+            ))}
           </div>
         </div>
-      </UiCard>
+      </div>
     </section>
   );
 }

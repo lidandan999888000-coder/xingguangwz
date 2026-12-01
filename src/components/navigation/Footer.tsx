@@ -45,6 +45,7 @@ export function Footer() {
               {[
                 { to: '/', label: '每日首页' },
                 { to: '/columns', label: '十二大栏目' },
+                { to: '/diary', label: '微光日记' },
                 { to: '/topics', label: '精选专题' },
                 { to: '/pet', label: '心光萌宠' },
                 { to: '/search', label: '全文检索' },

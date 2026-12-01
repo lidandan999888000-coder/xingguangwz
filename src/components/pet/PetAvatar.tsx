@@ -31,8 +31,9 @@ interface PetAvatarProps {
   moodProfile?: FoxMoodProfile;
   activeFood?: PetFeedPropType;
   activeToy?: PetPlayPropType;
-  size?: 'xs' | 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'stage';
   shape?: 'rounded' | 'circle';
+  transparentBackdrop?: boolean;
   showStageBadge?: boolean;
   showDecorBadge?: boolean;
 }
@@ -81,6 +82,7 @@ export function PetAvatar({
   activeToy,
   size = 'lg',
   shape = 'rounded',
+  transparentBackdrop = false,
   showStageBadge,
   showDecorBadge,
 }: PetAvatarProps) {
@@ -103,6 +105,10 @@ export function PetAvatar({
       ? shape === 'circle'
         ? 'w-28 h-28'
         : 'w-28 h-28 rounded-2xl'
+      : size === 'stage'
+      ? shape === 'circle'
+        ? 'w-44 h-44 sm:w-56 sm:h-56'
+        : 'w-44 h-44 sm:w-56 sm:h-56 rounded-[36px]'
       : shape === 'circle'
       ? 'w-44 h-44 sm:w-52 sm:h-52'
       : 'w-44 h-44 sm:w-52 sm:h-52 rounded-3xl';
@@ -110,44 +116,91 @@ export function PetAvatar({
   const shapeClass =
     shape === 'circle' ? 'rounded-full' : size === 'xs' ? 'rounded-[inherit]' : '';
 
+  // 非狐狸物种的精细化多状态表情与动作编排（保留兼容所有物种）
   const fallbackAnimate = (() => {
     if (reducedMotion || isPaused) {
-      return { y: 0, scale: 1 };
+      return { y: 0, rotate: 0, scaleX: 1, scaleY: 1 };
     }
     if (resolvedAnimState === 'pet' || resolvedAnimState === 'happy') {
-      return { y: [0, -4, 0, -2, 0], scale: [1, 1.03, 0.99, 1.01, 1] };
+      return {
+        y: [0, -7, 1, -4, 0],
+        rotate: [0, -4, 4, -2, 0],
+        scaleX: [1, 1.04, 0.98, 1.02, 1],
+        scaleY: [1, 0.97, 1.03, 0.99, 1],
+      };
     }
     if (resolvedAnimState === 'feed') {
-      return { y: [0, 2, -2, 1, 0], scale: [1, 1.02, 0.99, 1] };
+      return {
+        y: [0, 3, -2, 2, -1, 0],
+        rotate: [0, 3, -2, 2, 0],
+        scaleX: [1, 1.03, 0.99, 1.02, 1],
+        scaleY: [1, 0.96, 1.02, 0.98, 1],
+      };
     }
     if (
       resolvedAnimState === 'play' ||
       resolvedAnimState === 'levelUp' ||
       resolvedAnimState === 'evolve'
     ) {
-      return { y: [0, -7, 1, -4, 0], scale: [1, 1.04, 0.98, 1] };
+      return {
+        y: [0, -14, 2, -9, 0],
+        rotate: [0, -6, 6, -3, 0],
+        scaleX: [1, 0.95, 1.06, 0.98, 1],
+        scaleY: [1, 1.06, 0.95, 1.02, 1],
+      };
     }
     if (resolvedAnimState === 'accompany') {
-      return { y: [0, 2, 2, 0], scale: [1, 1.02, 1.02, 1] };
+      return {
+        y: [0, 2, 1, 2, 0],
+        rotate: [0, 2.5, 2, 2.5, 0],
+        scaleX: [1, 1.02, 1.02, 1],
+        scaleY: [1, 0.99, 0.99, 1],
+      };
     }
     if (resolvedAnimState === 'sleep') {
-      return { y: [1, 2, 1], scale: [1, 0.99, 1] };
+      return {
+        y: [2, 4, 2],
+        rotate: [-2, -1, -2],
+        scaleX: [1, 1.02, 1],
+        scaleY: [0.98, 0.96, 0.98],
+      };
     }
-    return { y: [0, -1.5, 0], scale: [1, 1.01, 1] };
+    // 自主小动作 + 呼吸感
+    const sway = lookTarget.x * 3.5;
+    return {
+      y: [0, -2.5, 0],
+      rotate: [sway - 0.8, sway + 0.8, sway - 0.8],
+      scaleX: [1, 1.012, 1],
+      scaleY: [1, 0.992, 1],
+    };
   })();
 
   const fallbackTransition =
     resolvedAnimState === 'idle' || resolvedAnimState === 'sleep'
       ? {
-          duration: 3.6,
+          duration: resolvedAnimState === 'sleep' ? 4.2 : 3.4,
           repeat: reducedMotion || isPaused ? 0 : Infinity,
           ease: 'easeInOut' as const,
         }
-      : { duration: 0.75, ease: 'easeInOut' as const };
+      : { duration: 0.85, ease: [0.16, 1, 0.3, 1] as const };
 
   const displayStageBadge = showStageBadge ?? size === 'lg';
   const displayDecorBadge =
-    showDecorBadge ?? (!isFoxCharacter && size !== 'sm' && size !== 'xs');
+    showDecorBadge ?? (!isFoxCharacter && size !== 'sm' && size !== 'xs' && !transparentBackdrop);
+
+  const frameStyle = transparentBackdrop && isFoxCharacter
+    ? undefined
+    : {
+        boxShadow:
+          stageLevel >= 3
+            ? `0 0 0 ${stageLevel >= 5 ? 3 : 2}px ${accentHex}38, var(--shadow-card)`
+            : 'var(--shadow-card)',
+      };
+
+  const containerSurfaceClass =
+    transparentBackdrop && isFoxCharacter
+      ? 'bg-transparent border-transparent'
+      : 'border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]';
 
   return (
     <div
@@ -156,20 +209,19 @@ export function PetAvatar({
       }`}
     >
       <div
-        className={`relative overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] ${sizeClasses} ${shapeClass}`}
-        style={{
-          boxShadow:
-            stageLevel >= 3
-              ? `0 0 0 ${stageLevel >= 5 ? 3 : 2}px ${accentHex}38, var(--shadow-card)`
-              : 'var(--shadow-card)',
-        }}
+        className={`relative overflow-hidden ${containerSurfaceClass} ${sizeClasses} ${shapeClass}`}
+        style={frameStyle}
       >
         {isFoxCharacter ? (
           <div
             className="w-full h-full flex items-center justify-center p-1"
-            style={{
-              background: `radial-gradient(circle at 50% 42%, ${accentHex}1A 0%, var(--bg-surface) 74%)`,
-            }}
+            style={
+              transparentBackdrop
+                ? undefined
+                : {
+                    background: `radial-gradient(circle at 50% 42%, ${accentHex}1A 0%, var(--bg-surface) 74%)`,
+                  }
+            }
           >
             <FoxCharacter
               stageLevel={stageLevel}
@@ -192,7 +244,7 @@ export function PetAvatar({
         ) : (
           <motion.div
             key={`raster-${resolvedAnimState}-${resolvedTick}`}
-            className="w-full h-full"
+            className="w-full h-full origin-bottom"
             animate={fallbackAnimate}
             transition={fallbackTransition}
           >
@@ -202,7 +254,9 @@ export function PetAvatar({
                 alt={name}
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}
-                className="w-full h-full object-cover"
+                className={`w-full h-full object-cover transition-all duration-300 ${
+                  resolvedAnimState === 'sleep' ? 'brightness-90 saturate-75' : ''
+                }`}
               />
             ) : (
               <div
@@ -217,12 +271,13 @@ export function PetAvatar({
         )}
       </div>
 
-      {/* For un-rigged raster species, use upgraded non-occluding reaction overlay */}
       {!isFoxCharacter && (
         <PetReactionOverlay
           reaction={resolvedAnimState}
           reactionTick={resolvedTick}
           accentHex={accentHex}
+          activeFood={activeFood}
+          activeToy={activeToy}
           compact={size === 'sm' || size === 'xs'}
         />
       )}

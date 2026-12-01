@@ -11,6 +11,7 @@ interface DesktopTopNavProps {
 const NAV_ITEMS = [
   { to: '/', label: '首页', end: true },
   { to: '/columns', label: '十二栏目', end: false },
+  { to: '/diary', label: '微光日记', end: false },
   { to: '/topics', label: '精选专题', end: false },
   { to: '/pet', label: '心光萌宠', end: false },
   { to: '/search', label: '搜索', end: false },

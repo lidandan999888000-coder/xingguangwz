@@ -10,8 +10,8 @@ import {
   Sun,
 } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
-import { useRef, useState } from 'react';
-import { PetAvatar } from '../../components/pet/PetAvatar';
+import { useState } from 'react';
+import { PetRoomScene } from '../../components/pet/PetRoomScene';
 import { UiButton, UiCard, UiProgressBar } from '../../components/ui';
 import {
   resolveFeedProp,
@@ -62,7 +62,6 @@ export function PetSanctuaryView({
   const [busy, setBusy] = useState(false);
 
   const pet = dashboard.pet;
-  const stageRef = useRef<HTMLButtonElement | null>(null);
   const anim = usePetAnimController({
     attributes: pet?.attributes,
     currentStage: pet?.currentStage ?? 1,
@@ -136,68 +135,71 @@ export function PetSanctuaryView({
     }
   };
 
-  const handleStagePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (!stageRef.current) return;
-    anim.updateLookFromPointer(
-      e.clientX,
-      e.clientY,
-      stageRef.current.getBoundingClientRect()
-    );
-  };
+  const sceneSpeech = anim.isSleeping
+    ? `${pet.nickname} 正在暖灯下安静打盹休息，轻触它或点「唤醒」就会睁开眼睛看你。`
+    : feedbackBanner ?? species.greetings[pet.level % species.greetings.length];
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="py-6 sm:py-10 space-y-8">
-        {/* 顶部标题与核心资源简报 */}
-        <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
-          <div>
-            <p className="text-xs font-medium text-[var(--accent-warm)]">
-              心光萌宠 · 陪伴养成小屋
-            </p>
-            <h1 className="mt-1 font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]">
-              {pet.nickname} 的阅读书桌
-            </h1>
-          </div>
+        {/* 一、全景交互式萌宠客厅场景 */}
+        <PetRoomScene
+          species={species}
+          petName={pet.nickname}
+          stageLevel={pet.currentStage}
+          previousStageLevel={anim.evolveFromStage}
+          equippedDecorId={pet.equippedDecorId}
+          animState={anim.animState}
+          animTick={anim.animTick}
+          isBlinking={anim.isBlinking}
+          isSleeping={anim.isSleeping}
+          lookTarget={anim.lookTarget}
+          autonomousCue={anim.autonomousCue}
+          moodProfile={anim.moodProfile}
+          activeFood={anim.activeFood}
+          activeToy={anim.activeToy}
+          speechText={sceneSpeech}
+          busy={busy}
+          onTapPet={() => void runAction(onPet, 'pet')}
+          onPointerMove={anim.updateLookFromPointer}
+          onPointerLeave={anim.clearLook}
+          topLeftSlot={
+            <div className="rounded-2xl bg-[var(--bg-surface-elevated)]/92 backdrop-blur-md border border-[var(--border-hairline)] px-4 py-2.5 shadow-xs">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)] tabular-nums">
+                <span className="font-semibold text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
+                  {species.name}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{currentStageInfo.stageName}</span>
+                <span aria-hidden="true">·</span>
+                <span>Lv.{pet.level}</span>
+              </div>
+              <h1 className="mt-0.5 font-editorial text-lg sm:text-xl font-semibold text-[var(--text-primary)]">
+                {pet.nickname} · {pet.title}
+              </h1>
+            </div>
+          }
+          topRightSlot={
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <div className="rounded-2xl bg-[var(--bg-surface-elevated)]/92 backdrop-blur-md border border-[var(--border-hairline)] px-3.5 py-2 text-xs text-[var(--text-secondary)] tabular-nums shadow-xs flex flex-wrap items-center gap-2.5">
+                <span>
+                  心光值 <strong className="text-[var(--text-primary)]">{dashboard.lightPoints}</strong>
+                </span>
+                <span aria-hidden="true" className="text-[var(--text-muted)]">·</span>
+                <span className="hidden sm:inline">
+                  打卡 <strong className="text-[var(--text-primary)]">{dashboard.checkinDays} 天</strong>
+                </span>
+                <span aria-hidden="true" className="hidden sm:inline text-[var(--text-muted)]">·</span>
+                <span>
+                  精读 <strong className="text-[var(--text-primary)]">{dashboard.quota.readRewardCount}/{dashboard.quota.readRewardLimit}</strong>
+                </span>
+              </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-[var(--text-secondary)] tabular-nums">
-            <span>
-              心光值：<strong className="text-[var(--text-primary)]">{dashboard.lightPoints}</strong>
-            </span>
-            <span aria-hidden="true" className="text-[var(--text-muted)]">·</span>
-            <span>
-              累计打卡：<strong className="text-[var(--text-primary)]">{dashboard.checkinDays} 天</strong>
-            </span>
-            <span aria-hidden="true" className="text-[var(--text-muted)]">·</span>
-            <span>
-              今日精读：<strong className="text-[var(--text-primary)]">{dashboard.quota.readRewardCount}/{dashboard.quota.readRewardLimit} 篇</strong>
-            </span>
-          </div>
-        </header>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* 左侧：Finch 风格阳光书桌互动舞台 */}
-          <UiCard
-            tone="elevated"
-            padding="none"
-            radius="lg"
-            aria-label="萌宠主视觉与互动区"
-            className="lg:col-span-5 overflow-hidden"
-          >
-            {/* 柔和氛围舞台区 */}
-            <div
-              className="relative px-6 pt-7 pb-6 flex flex-col items-center text-center border-b border-[var(--border-hairline)]"
-              style={{
-                background: anim.isSleeping
-                  ? 'radial-gradient(circle at 50% 35%, rgba(198,155,114,0.16) 0%, var(--bg-surface) 78%)'
-                  : `radial-gradient(circle at 50% 38%, ${species.themeColorHex}1F 0%, var(--bg-apricot-soft) 52%, var(--bg-surface-elevated) 100%)`,
-              }}
-            >
               <button
                 type="button"
                 onClick={() => anim.toggleSleep()}
                 aria-label={anim.isSleeping ? '唤醒萌宠' : '让萌宠小憩'}
-                title={anim.isSleeping ? '唤醒' : '小憩'}
-                className="btn-tactile absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]/92 backdrop-blur-xs px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-sage)]/50 cursor-pointer min-h-[38px]"
+                className="btn-tactile inline-flex items-center gap-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]/92 backdrop-blur-md px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-sage)]/55 cursor-pointer min-h-[40px] shadow-xs"
               >
                 {anim.isSleeping ? (
                   <>
@@ -206,97 +208,33 @@ export function PetSanctuaryView({
                   </>
                 ) : (
                   <>
-                    <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Moon className="w-3.5 h-3.5 text-[var(--accent-sage)]" aria-hidden="true" />
                     <span>小憩</span>
                   </>
                 )}
               </button>
-
-              <button
-                ref={stageRef}
-                type="button"
-                disabled={busy}
-                onClick={() => void runAction(onPet, 'pet')}
-                onPointerMove={handleStagePointerMove}
-                onPointerLeave={() => anim.clearLook()}
-                aria-label={`轻触抚摸 ${pet.nickname}`}
-                title="轻触萌宠即可摸摸它"
-                className="group relative cursor-pointer rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sage)] disabled:cursor-default"
-              >
-                <PetAvatar
-                  speciesId={species.id}
-                  imageUrl={species.imageUrl}
-                  name={pet.nickname}
-                  stageLevel={pet.currentStage}
-                  previousStageLevel={anim.evolveFromStage}
-                  accentHex={species.themeColorHex}
-                  equippedDecorId={pet.equippedDecorId}
-                  animState={anim.animState}
-                  animTick={anim.animTick}
-                  isBlinking={anim.isBlinking}
-                  lookTarget={anim.lookTarget}
-                  autonomousCue={anim.autonomousCue}
-                  moodProfile={anim.moodProfile}
-                  activeFood={anim.activeFood}
-                  activeToy={anim.activeToy}
-                  size="lg"
-                />
-              </button>
-
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-[var(--text-muted)] tabular-nums">
-                <span className="font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
-                  {species.name}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>{currentStageInfo.stageName}</span>
-                <span aria-hidden="true">·</span>
-                <span>Lv.{pet.level}</span>
-              </div>
-
-              <h2 className="mt-1 font-editorial text-xl font-semibold text-[var(--text-primary)]">
-                {pet.nickname} · {pet.title}
-              </h2>
-
-              <p className="mt-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]/92 px-4 py-2.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed max-w-sm">
-                {anim.isSleeping
-                  ? `${pet.nickname} 正在安静打盹休息，轻触它或点击「唤醒」就会睁开眼睛看你。`
-                  : feedbackBanner ?? species.greetings[pet.level % species.greetings.length]}
-              </p>
-              {species.id !== 'fox' && (
-                <p className="mt-2 text-[11px] text-[var(--text-muted)]">
-                  当前为静态插画陪伴展示；「暖心小狐狸」已率先启用 2D 绘本角色动态。
-                </p>
-              )}
-              {errorBanner && (
-                <p className="mt-2 text-xs text-[var(--status-error)]">{errorBanner}</p>
-              )}
             </div>
+          }
+          bottomSlot={
+            <div className="max-w-3xl mx-auto rounded-[26px] border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]/94 backdrop-blur-md p-4 sm:p-5 space-y-4 shadow-md">
+              {errorBanner && (
+                <p className="text-xs text-center text-[var(--status-error)]">{errorBanner}</p>
+              )}
 
-            {/* 状态仪表与互动控制区 */}
-            <div className="p-6 space-y-6">
-              {/* 成长经验进度 */}
-              <div className="space-y-2">
+              {/* 状态仪表条 */}
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3.5 items-center">
                 <UiProgressBar
                   label="成长经验"
                   valueLabel={
                     nextStageInfo
-                      ? `${pet.totalExp} / ${nextStageInfo.requiredExp}（下阶：${nextStageInfo.stageName}）`
-                      : `${pet.totalExp}（已达觉醒阶段）`
+                      ? `${pet.totalExp}/${nextStageInfo.requiredExp}`
+                      : `${pet.totalExp}（满阶）`
                   }
                   value={expProgressCurrent}
                   max={expProgressTarget}
                   tone="sage"
-                  height="md"
+                  height="sm"
                 />
-                {nextStageInfo && (
-                  <p className="text-[11px] text-[var(--text-muted)] tabular-nums">
-                    进化参考：打卡 {dashboard.checkinDays}/{nextStageInfo.requiredCheckinDays} 天 · 亲密度 {pet.attributes.intimacy}/{nextStageInfo.requiredIntimacy}
-                  </p>
-                )}
-              </div>
-
-              {/* 饱腹、快乐、亲密度三重可视化状态条 */}
-              <div className="grid grid-cols-3 gap-3 pt-1">
                 <UiProgressBar
                   label="饱腹"
                   valueLabel={`${pet.attributes.hunger}`}
@@ -323,21 +261,21 @@ export function PetSanctuaryView({
                 />
               </div>
 
-              {/* 四大温柔互动控制栏 */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+              {/* 木色奶油底座四大温柔互动控制栏 */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => setShowFeedDrawer((prev) => !prev)}
-                  className={`btn-tactile flex flex-col items-center justify-center gap-1 rounded-2xl border px-2.5 py-3 text-xs font-medium cursor-pointer min-h-[70px] ${
+                  className={`btn-tactile flex items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 text-xs font-medium cursor-pointer min-h-[48px] ${
                     showFeedDrawer
                       ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 text-[var(--text-primary)] hover:border-[var(--accent-sage)]/55'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 text-[var(--text-primary)] hover:border-[var(--accent-sage)]/55'
                   }`}
                 >
-                  <Cookie className="w-4 h-4 text-[var(--accent-sage)]" aria-hidden="true" />
+                  <Cookie className="w-4 h-4 text-[var(--accent-sage)] shrink-0" aria-hidden="true" />
                   <span>喂食</span>
-                  <span className="text-[10px] text-[var(--text-muted)] tabular-nums">
+                  <span className="text-[11px] text-[var(--text-muted)] tabular-nums">
                     {dashboard.quota.feedExpCount}/{dashboard.quota.feedExpLimit}
                   </span>
                 </button>
@@ -346,11 +284,11 @@ export function PetSanctuaryView({
                   type="button"
                   disabled={busy}
                   onClick={() => void runAction(onPet, 'pet')}
-                  className="btn-tactile flex flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 px-2.5 py-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-sage)]/55 disabled:opacity-50 cursor-pointer min-h-[70px]"
+                  className="btn-tactile flex items-center justify-center gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 px-3 py-2.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-sage)]/55 disabled:opacity-50 cursor-pointer min-h-[48px]"
                 >
-                  <HandHeart className="w-4 h-4 text-[var(--accent-sage)]" aria-hidden="true" />
+                  <HandHeart className="w-4 h-4 text-[var(--accent-sage)] shrink-0" aria-hidden="true" />
                   <span>摸摸</span>
-                  <span className="text-[10px] text-[var(--text-muted)] tabular-nums">
+                  <span className="text-[11px] text-[var(--text-muted)] tabular-nums">
                     {dashboard.quota.petExpCount}/{dashboard.quota.petExpLimit}
                   </span>
                 </button>
@@ -359,11 +297,11 @@ export function PetSanctuaryView({
                   type="button"
                   disabled={busy}
                   onClick={() => void runAction(onAccompany, 'accompany')}
-                  className="btn-tactile flex flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 px-2.5 py-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-sage)]/55 disabled:opacity-50 cursor-pointer min-h-[70px]"
+                  className="btn-tactile flex items-center justify-center gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 px-3 py-2.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-sage)]/55 disabled:opacity-50 cursor-pointer min-h-[48px]"
                 >
-                  <HeartHandshake className="w-4 h-4 text-[var(--accent-sage)]" aria-hidden="true" />
+                  <HeartHandshake className="w-4 h-4 text-[var(--accent-sage)] shrink-0" aria-hidden="true" />
                   <span>陪伴</span>
-                  <span className="text-[10px] text-[var(--text-muted)] tabular-nums">
+                  <span className="text-[11px] text-[var(--text-muted)] tabular-nums">
                     {dashboard.quota.accompanyExpCount}/{dashboard.quota.accompanyExpLimit}
                   </span>
                 </button>
@@ -376,43 +314,46 @@ export function PetSanctuaryView({
                       toyId: availableToy?.id,
                     })
                   }
-                  className="btn-tactile flex flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 px-2.5 py-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-sage)]/55 disabled:opacity-50 cursor-pointer min-h-[70px]"
+                  className="btn-tactile flex items-center justify-center gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 px-3 py-2.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-sage)]/55 disabled:opacity-50 cursor-pointer min-h-[48px]"
                 >
-                  <Gamepad2 className="w-4 h-4 text-[var(--accent-sage)]" aria-hidden="true" />
+                  <Gamepad2 className="w-4 h-4 text-[var(--accent-sage)] shrink-0" aria-hidden="true" />
                   <span>玩耍</span>
-                  <span className="text-[10px] text-[var(--text-muted)] tabular-nums">
+                  <span className="text-[11px] text-[var(--text-muted)] tabular-nums">
                     {dashboard.quota.playExpCount}/{dashboard.quota.playExpLimit}
                   </span>
                 </button>
               </div>
 
-              {/* 展开式喂食茶点背包 */}
+              {/* 展开式喂食茶点抽屉 */}
               {showFeedDrawer && (
-                <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 p-4 space-y-3">
+                <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/92 p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[var(--text-primary)]">选择背包茶点喂食</span>
+                    <span className="font-medium text-[var(--text-primary)]">选择茶点喂食（点击即刻投喂）</span>
                     <button
                       type="button"
-                      onClick={() => setActiveTab('decor')}
+                      onClick={() => {
+                        setActiveTab('decor');
+                        setShowFeedDrawer(false);
+                      }}
                       className="text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)] hover:underline cursor-pointer"
                     >
-                      去兑换茶点
+                      去兑换更多茶点
                     </button>
                   </div>
-                  <div className="space-y-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {foodItems.map((food) => {
                       const qty =
                         dashboard.inventory.find((i) => i.itemId === food.id)?.quantity ?? 0;
                       return (
                         <div
                           key={food.id}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-3.5 py-2.5 text-xs"
+                          className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-xs"
                         >
-                          <div>
-                            <p className="font-medium text-[var(--text-primary)]">
-                              {food.name}（余 {qty}）
+                          <div className="min-w-0">
+                            <p className="font-medium text-[var(--text-primary)] truncate">
+                              {food.name}（{qty}）
                             </p>
-                            <p className="text-[11px] text-[var(--text-muted)] tabular-nums">
+                            <p className="text-[10px] text-[var(--text-muted)] tabular-nums">
                               饱腹 +{food.hungerDelta} · 经验 +{food.expBonus}
                             </p>
                           </div>
@@ -424,9 +365,9 @@ export function PetSanctuaryView({
                                 foodId: food.id,
                               })
                             }
-                            className="min-h-[36px] px-3"
+                            className="min-h-[32px] px-2.5 shrink-0"
                           >
-                            喂食
+                            投喂
                           </UiButton>
                         </div>
                       );
@@ -434,101 +375,147 @@ export function PetSanctuaryView({
                   </div>
                 </div>
               )}
-
-              <div className="flex items-start gap-2 text-[11px] text-[var(--text-muted)] leading-relaxed pt-1 border-t border-[var(--border-hairline)]">
-                <ShieldCheck className="w-4 h-4 shrink-0 text-[var(--accent-sage)] mt-0.5" aria-hidden="true" />
-                <span>
-                  温柔约定：萌宠绝不会因你暂时离开网站而死亡、生病或退化；所有成长体验完全免费。
-                </span>
-              </div>
             </div>
-          </UiCard>
+          }
+        />
 
-          {/* 右侧：任务、成长手账、图鉴、装饰分页区 */}
-          <section aria-label="萌宠详情功能区" className="lg:col-span-7 space-y-5">
-            <div
-              role="tablist"
-              aria-label="萌宠小屋功能切换"
-              className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-[var(--bg-surface)] p-1.5 border border-[var(--border-hairline)]"
-            >
-              {[
-                {
-                  id: 'tasks' as const,
-                  label: claimableTaskCount > 0 ? `每日任务 (${claimableTaskCount})` : '每日任务',
-                },
-                { id: 'logs' as const, label: '成长手账' },
-                { id: 'pokedex' as const, label: '宠物图鉴' },
-                { id: 'decor' as const, label: '道具与装饰' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex-1 min-w-[76px] rounded-xl px-3 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[42px] ${
-                    activeTab === tab.id
-                      ? 'bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] shadow-xs'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+        {/* 二、五阶段成长里程碑路线条 */}
+        <UiCard tone="elevated" padding="md" radius="lg" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-editorial text-lg font-semibold text-[var(--text-primary)]">
+                五阶段陪伴成长路径
+              </h2>
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                {nextStageInfo
+                  ? `下一阶段「${nextStageInfo.stageName}」需满足：经验 ${pet.totalExp}/${nextStageInfo.requiredExp} · 打卡 ${dashboard.checkinDays}/${nextStageInfo.requiredCheckinDays} 天 · 亲密 ${pet.attributes.intimacy}/${nextStageInfo.requiredIntimacy}`
+                  : `${pet.nickname} 已陪伴你抵达最高的觉醒阶段。`}
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+              <ShieldCheck className="w-4 h-4 text-[var(--accent-sage)]" aria-hidden="true" />
+              <span>零惩罚温柔养成</span>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            {species.stages.map((st) => {
+              const unlocked = pet.currentStage >= st.stageLevel;
+              const isCurrent = pet.currentStage === st.stageLevel;
+              return (
+                <div
+                  key={st.stageLevel}
+                  className={`rounded-2xl border px-3.5 py-3 text-xs transition-colors ${
+                    isCurrent
+                      ? 'border-[var(--accent-sage)] bg-[var(--accent-sage-soft)]/70'
+                      : unlocked
+                      ? 'border-[var(--accent-sage)]/35 bg-[var(--bg-surface)]/80'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/40 opacity-75'
                   }`}
                 >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+                  <div className="flex items-center justify-between gap-1 text-[11px] tabular-nums">
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      {st.stageLevel}阶 · {st.stageName}
+                    </span>
+                    {isCurrent && (
+                      <span className="text-[10px] font-medium text-[var(--accent-sage-ink)] dark:text-[var(--accent-sage)]">
+                        当前
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-[11px] text-[var(--text-muted)] line-clamp-1">
+                    {st.titleReward}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </UiCard>
 
-            {activeTab === 'tasks' && (
-              <PetTasksTab
-                tasks={dashboard.dailyTasks}
-                busy={busy}
-                onClaim={(code) => runAction(() => onClaimTask(code))}
-              />
-            )}
-
-            {activeTab === 'logs' && <PetGrowthLogTab logs={dashboard.growthLogs} />}
-
-            {activeTab === 'pokedex' && (
-              <PetPokedexTab
-                speciesList={dashboard.speciesList}
-                currentSpeciesId={pet.speciesId}
-                currentStageLevel={pet.currentStage}
-              />
-            )}
-
-            {activeTab === 'decor' && (
-              <PetDecorShopTab
-                items={dashboard.itemsCatalog}
-                inventory={dashboard.inventory}
-                lightPoints={dashboard.lightPoints}
-                equippedDecorId={pet.equippedDecorId}
-                busy={busy}
-                onRedeem={(id) => runAction(() => onRedeem(id))}
-                onEquipDecor={(id) => runAction(() => onEquipDecor(id))}
-              />
-            )}
-
-            {/* 存储说明与重选体验入口 */}
-            <UiCard
-              tone="soft"
-              padding="sm"
-              radius="md"
-              className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[var(--text-muted)]"
-            >
-              <div className="flex items-start gap-2">
-                <Sparkles className="w-4 h-4 text-[var(--accent-warm)] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{MOCK_PET_NOTICE}</span>
-              </div>
+        {/* 三、任务、成长手账、六大伙伴图鉴、小屋装饰分页区 */}
+        <section aria-label="萌宠详情功能区" className="space-y-5">
+          <div
+            role="tablist"
+            aria-label="萌宠小屋功能切换"
+            className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-[var(--bg-surface)] p-1.5 border border-[var(--border-hairline)]"
+          >
+            {[
+              {
+                id: 'tasks' as const,
+                label: claimableTaskCount > 0 ? `每日任务 (${claimableTaskCount})` : '每日任务',
+              },
+              { id: 'logs' as const, label: '成长手账' },
+              { id: 'pokedex' as const, label: '宠物图鉴' },
+              { id: 'decor' as const, label: '茶点与小屋装饰' },
+            ].map((tab) => (
               <button
+                key={tab.id}
                 type="button"
-                onClick={() => void onResetDemo()}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4 cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex-1 min-w-[90px] rounded-xl px-3 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[42px] ${
+                  activeTab === tab.id
+                    ? 'bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
               >
-                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>重选萌宠体验</span>
+                {tab.label}
               </button>
-            </UiCard>
-          </section>
-        </div>
+            ))}
+          </div>
+
+          {activeTab === 'tasks' && (
+            <PetTasksTab
+              tasks={dashboard.dailyTasks}
+              busy={busy}
+              onClaim={(code) => runAction(() => onClaimTask(code))}
+            />
+          )}
+
+          {activeTab === 'logs' && <PetGrowthLogTab logs={dashboard.growthLogs} />}
+
+          {activeTab === 'pokedex' && (
+            <PetPokedexTab
+              speciesList={dashboard.speciesList}
+              currentSpeciesId={pet.speciesId}
+              currentStageLevel={pet.currentStage}
+            />
+          )}
+
+          {activeTab === 'decor' && (
+            <PetDecorShopTab
+              items={dashboard.itemsCatalog}
+              inventory={dashboard.inventory}
+              lightPoints={dashboard.lightPoints}
+              equippedDecorId={pet.equippedDecorId}
+              busy={busy}
+              onRedeem={(id) => runAction(() => onRedeem(id))}
+              onEquipDecor={(id) => runAction(() => onEquipDecor(id))}
+            />
+          )}
+
+          {/* 存储说明与重选体验入口 */}
+          <UiCard
+            tone="soft"
+            padding="sm"
+            radius="md"
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[var(--text-muted)]"
+          >
+            <div className="flex items-start gap-2">
+              <Sparkles className="w-4 h-4 text-[var(--accent-warm)] shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{MOCK_PET_NOTICE}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void onResetDemo()}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4 cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>重选萌宠体验</span>
+            </button>
+          </UiCard>
+        </section>
       </div>
     </MotionConfig>
   );
